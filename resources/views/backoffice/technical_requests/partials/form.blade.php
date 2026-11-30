@@ -93,7 +93,7 @@
                                         data-telefone="{{ $store->telefone ?? '-' }}"
                                         data-email="{{ $store->email ?? '-' }}"
                                         {{ (string) $selectedStore === (string) $store->id ? 'selected' : '' }}>
-                                        {{ $store->codigo_loja }} - {{ $store->nome_loja }} {{ $store->insignia ? '(' . ucfirst($store->insignia) . ')' : '' }}
+                                        {{ $store->codigo_loja }} - {{ $store->nome_loja }} {{ $store->insignia ? '(' . ucfirst($store->insignia) . ')' : '' }}{{ $store->trashed() ? ' — ' . __('Loja apagada') : '' }}
                                     </option>
                                 @endforeach
                             </select>
@@ -133,7 +133,7 @@
                         <div class="mb-3">
                             <label class="font-weight-bold d-block">{{ __('Loja') }}</label>
                             <div class="text-muted">
-                                {{ $technicalRequest->store->codigo_loja ?? '-' }} - {{ $technicalRequest->store->nome_loja ?? '-' }}
+                                {{ $technicalRequest->store->codigo_loja ?? '-' }} - {{ $technicalRequest->store->nome_loja ?? '-' }} @if($technicalRequest->store?->trashed())<span class="badge badge-secondary ml-1" title="{{ __('A loja foi apagada; o pedido fica no histórico.') }}"><i class="fas fa-archive"></i> {{ __('Loja apagada') }}</span>@endif
                                 @if($technicalRequest->store->insignia ?? null)
                                     ({{ ucfirst($technicalRequest->store->insignia) }})
                                 @endif

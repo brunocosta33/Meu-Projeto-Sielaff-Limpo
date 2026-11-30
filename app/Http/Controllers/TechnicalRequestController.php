@@ -238,6 +238,14 @@ class TechnicalRequestController extends Controller
             $query->orderBy('serial_number');
         }])->orderBy('codigo_loja')->get();
 
+        // Pedido antigo de uma loja entretanto apagada: a loja continua na lista para não se perder ao gravar
+        if ($technicalRequest->store_id && !$stores->contains('id', $technicalRequest->store_id)) {
+            $apagada = Store::withTrashed()->find($technicalRequest->store_id);
+            if ($apagada) {
+                $stores->push($apagada->setRelation('machines', collect()));
+            }
+        }
+
         return view('backoffice.technical_requests.edit', [
             'technicalRequest' => $technicalRequest,
             'stores' => $stores,

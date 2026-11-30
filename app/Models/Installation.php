@@ -22,7 +22,7 @@ class Installation extends Model
 
     public function store()
     {
-        return $this->belongsTo(Store::class);
+        return $this->belongsTo(Store::class)->withTrashed(); // o histórico mantém a loja mesmo depois de apagada
     }
 
     public function team()

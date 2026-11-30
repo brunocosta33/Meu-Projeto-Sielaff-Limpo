@@ -1820,7 +1820,7 @@
                                 <div>
                                     <div class="hotline-ticket-header">
                                         <div class="hotline-store-title">
-                                            {{ $request->store->codigo_loja ?? '-' }} - {{ $request->store->nome_loja ?? '-' }}
+                                            {{ $request->store->codigo_loja ?? '-' }} - {{ $request->store->nome_loja ?? '-' }} @if($request->store?->trashed())<span class="badge badge-secondary ml-1" title="{{ __('A loja foi apagada; o pedido fica no histórico.') }}"><i class="fas fa-archive"></i> {{ __('Loja apagada') }}</span>@endif
                                             @if($request->store->insignia ?? null)
                                                 <span class="hotline-brand-badge brand-{{ $request->store->insignia }}">
                                                     {{ ucfirst($request->store->insignia) }}
