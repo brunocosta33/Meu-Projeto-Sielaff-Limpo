@@ -15,6 +15,7 @@ class StoreMaintenanceRecord extends Model
         'documento_path',
         'documento_nome',
         'created_by',
+        'technical_request_id',
     ];
 
     protected $casts = [
@@ -45,6 +46,12 @@ class StoreMaintenanceRecord extends Model
     public function technician()
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /** O pedido do técnico que fechou esta manutenção (se foi por aí). */
+    public function technicalRequest()
+    {
+        return $this->belongsTo(TechnicalRequest::class)->withTrashed();
     }
 
     public function creator()

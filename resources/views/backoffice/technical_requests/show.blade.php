@@ -590,6 +590,15 @@
                                 <div class="technical-request-field-label">{{ __('ID') }}</div>
                                 <div class="technical-request-field-value">#{{ $request->id }}</div>
                             </div>
+                            @if($request->isManutencaoAnual())
+                                <div class="alert mb-2 py-2 px-3" style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;border-radius:10px;font-size:.85rem">
+                                    <i class="fas fa-clipboard-check"></i>
+                                    <b>{{ __('Manutenção anual :ano', ['ano' => $request->manutencao_ano]) }}</b> —
+                                    {{ $request->estado === 'concluido'
+                                        ? __('fechada: está registada nas Manutenções, com os anexos deste pedido.')
+                                        : __('ao fechar este pedido como Concluído, a manutenção fica registada nas Manutenções (com os anexos).') }}
+                                </div>
+                            @endif
                             <div class="technical-request-field">
                                 <div class="technical-request-field-label">{{ __('Loja') }}</div>
                                 <div class="technical-request-field-value">

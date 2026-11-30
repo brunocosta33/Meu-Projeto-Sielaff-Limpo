@@ -30,6 +30,8 @@ class TechnicalRequest extends Model
         'data_pedido',
         'data_resolucao',
         'data_agendamento', 
+        'store_maintenance_id',
+        'manutencao_ano',
     ];
 
     protected $casts = [
@@ -118,5 +120,22 @@ class TechnicalRequest extends Model
     public function files()
     {
         return $this->hasMany(TechnicalRequestFile::class);
+    }
+
+    /** A manutenção anual que este pedido vai fazer (só nos pedidos criados a partir das Manutenções). */
+    public function storeMaintenance()
+    {
+        return $this->belongsTo(StoreMaintenance::class);
+    }
+
+    public function isManutencaoAnual(): bool
+    {
+        return (bool) $this->store_maintenance_id;
+    }
+
+    protected static function booted(): void
+    {
+        // Ao fechar (ou reabrir) um pedido de manutenção anual, as Manutenções acompanham
+        static::saved(fn (TechnicalRequest $pedido) => \App\Services\MaintenanceSync::aoGuardarPedido($pedido));
     }
 }

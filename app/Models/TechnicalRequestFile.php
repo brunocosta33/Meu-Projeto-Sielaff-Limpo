@@ -22,6 +22,12 @@ class TechnicalRequestFile extends Model
         return in_array(strtolower(pathinfo($this->file_name, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'gif', 'webp'], true);
     }
 
+    protected static function booted(): void
+    {
+        // Anexo novo num pedido de manutenção já fechado: vai também para a manutenção
+        static::created(fn (TechnicalRequestFile $ficheiro) => \App\Services\MaintenanceSync::aoAnexarAoPedido($ficheiro));
+    }
+
     public function isPdf(): bool
     {
         return strtolower(pathinfo($this->file_name, PATHINFO_EXTENSION)) === 'pdf';

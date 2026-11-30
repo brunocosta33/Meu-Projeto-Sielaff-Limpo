@@ -205,6 +205,7 @@ Route::group(['middleware' => ['auth', 'restrictTechnicianAccess']], function ()
         Route::put('/{id}', [StoreMaintenanceController::class, 'update'])->name('update');
         Route::delete('/{id}', [StoreMaintenanceController::class, 'destroy'])->name('destroy');
         Route::post('/{id}/feita', [StoreMaintenanceController::class, 'markDone'])->name('done');
+        Route::post('/passar-ao-tecnico', [StoreMaintenanceController::class, 'assign'])->name('assign');
         Route::get('/exportar', [StoreMaintenanceController::class, 'export'])->name('export');
         Route::get('/exportar/zip', [StoreMaintenanceController::class, 'exportZip'])->name('export.zip');
         Route::delete('/registo/{record}', [StoreMaintenanceController::class, 'undo'])->name('undo');

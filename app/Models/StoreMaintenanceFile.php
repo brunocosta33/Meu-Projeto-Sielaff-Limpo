@@ -12,7 +12,7 @@ class StoreMaintenanceFile extends Model
         'foto' => ['label' => 'Fotografia', 'icon' => 'fa-camera'],
     ];
 
-    protected $fillable = ['record_id', 'tipo', 'path', 'thumb_path', 'nome', 'tamanho', 'created_by'];
+    protected $fillable = ['record_id', 'tipo', 'path', 'thumb_path', 'nome', 'tamanho', 'created_by', 'technical_request_file_id'];
 
     public function record()
     {

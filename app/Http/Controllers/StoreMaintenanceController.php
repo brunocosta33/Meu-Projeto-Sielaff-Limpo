@@ -8,7 +8,9 @@ use App\Models\StoreMaintenance;
 use App\Exports\StoreMaintenancesExport;
 use App\Models\StoreMaintenanceFile;
 use App\Models\StoreMaintenanceRecord;
+use App\Models\TechnicalRequest;
 use App\Models\User;
+use App\Services\MaintenanceSync;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -86,8 +88,18 @@ class StoreMaintenanceController extends Controller
             ->get()
             ->keyBy('store_id');
 
+        // Os pedidos de manutenção passados aos técnicos neste ano (o mais recente por loja; os cancelados não contam)
+        $pedidos = TechnicalRequest::with('assignedTechnician:id,name')
+            ->whereNotNull('store_maintenance_id')
+            ->where('manutencao_ano', $year)
+            ->where('estado', '!=', 'cancelado')
+            ->orderByDesc('id')
+            ->get()
+            ->unique('store_maintenance_id')
+            ->keyBy('store_maintenance_id');
+
         return Store::with(['machines' => fn ($q) => $q->whereNull('deleted_at')->orderBy('serial_number')])
-            ->orderBy('nome_loja')->get()->map(function (Store $store) use ($maintenances, $year) {
+            ->orderBy('nome_loja')->get()->map(function (Store $store) use ($maintenances, $pedidos, $year) {
             $m = $maintenances->get($store->id);
 
             // A loja já está carregada: evita ir buscá-la outra vez por cada linha
@@ -106,6 +118,7 @@ class StoreMaintenanceController extends Controller
                     'start' => $start,
                     'end' => $end,
                     'status' => $m ? 'contrato_futuro' : 'por_definir',
+                    'pedido' => null,
                 ];
             }
 
@@ -120,6 +133,7 @@ class StoreMaintenanceController extends Controller
                 'start' => $start,
                 'end' => $end,
                 'status' => $m->status($year, $record),
+                'pedido' => $pedidos->get($m->id),
             ];
         });
     }
@@ -255,6 +269,53 @@ class StoreMaintenanceController extends Controller
         return back();
     }
 
+    /**
+     * Passar uma ou várias manutenções a um técnico: cria um pedido "Manutenção" para cada uma,
+     * que lhe aparece com os outros pedidos. Quando o fechar, a manutenção fica feita.
+     */
+    public function assign(Request $request)
+    {
+        $data = $request->validate([
+            'ano' => ['required', 'integer', 'min:2000', 'max:2100'],
+            'manutencoes' => ['required', 'array', 'max:300'],
+            'manutencoes.*' => ['integer', 'exists:store_maintenances,id'],
+            'user_id' => ['required', 'exists:users,id'],
+            'dia' => ['nullable', 'date'],
+            'observacoes' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'manutencoes.required' => __('Escolha pelo menos uma loja.'),
+            'user_id.required' => __('Escolha o técnico.'),
+        ]);
+
+        $manutencoes = StoreMaintenance::with('store')->whereIn('id', $data['manutencoes'])->get();
+        $r = MaintenanceSync::passarAoTecnico($manutencoes, (int) $data['ano'], (int) $data['user_id'], $data['dia'] ?? null, $data['observacoes'] ?? null);
+        $tecnico = User::find($data['user_id'])->name;
+
+        if ($r['criados']) {
+            flash(trans_choice(
+                '{1} :n manutenção passada a :tecnico.|[2,*] :n manutenções passadas a :tecnico.',
+                $r['criados'],
+                ['n' => $r['criados'], 'tecnico' => $tecnico]
+            ))->success();
+        }
+        if ($r['ja_passadas']) {
+            flash(trans_choice(
+                '{1} :n já tinha um pedido aberto e ficou como estava.|[2,*] :n já tinham um pedido aberto e ficaram como estavam.',
+                $r['ja_passadas'],
+                ['n' => $r['ja_passadas']]
+            ))->warning();
+        }
+        if ($r['feitas']) {
+            flash(trans_choice(
+                '{1} :n já estava feita este ano.|[2,*] :n já estavam feitas este ano.',
+                $r['feitas'],
+                ['n' => $r['feitas']]
+            ))->info();
+        }
+
+        return back();
+    }
+
     /** Marcar a manutenção de um ano como feita. */
     public function markDone(Request $request, $id)
     {
@@ -280,6 +341,18 @@ class StoreMaintenanceController extends Controller
         $this->guardarFicheiros($request, $record, 'folhas', 'folha');
         $this->guardarFicheiros($request, $record, 'fotos', 'foto');
 
+        // Se estava passada a um técnico, o pedido dele fecha também
+        if ($pedido = MaintenanceSync::pedidoAberto($maintenance->id, (int) $data['ano'])) {
+            $pedido->fill([
+                'estado' => 'concluido',
+                'data_resolucao' => Carbon::parse($data['data_realizada'])->endOfDay(),
+                'data_agendamento' => null,
+                'assigned_technician_id' => $pedido->assigned_technician_id ?: ($data['user_id'] ?? null),
+                'updated_by' => auth()->id(),
+            ])->saveQuietly();
+            $record->update(['technical_request_id' => $pedido->id]);
+        }
+
         [$start, $end] = $maintenance->window((int) $data['ano']);
         $done = Carbon::parse($data['data_realizada']);
         if (!$done->between($start, $end)) {
@@ -301,6 +374,13 @@ class StoreMaintenanceController extends Controller
         }
 
         $record->delete();
+
+        // Se foi fechada por um pedido do técnico, o pedido volta a ficar aberto
+        if ($record->technical_request_id && ($pedido = TechnicalRequest::find($record->technical_request_id)) && $pedido->estado === 'concluido') {
+            $pedido->fill(['estado' => 'pendente', 'data_resolucao' => null, 'updated_by' => auth()->id()])->saveQuietly();
+            flash(__('O pedido #:n do técnico voltou a ficar aberto.', ['n' => $pedido->id]))->info();
+        }
+
         flash(__('Registo removido: a manutenção :ano da loja :loja volta a estar por fazer.', ['ano' => $record->ano, 'loja' => $record->maintenance->store->codigo_loja]))->success();
 
         return back();
@@ -442,61 +522,9 @@ class StoreMaintenanceController extends Controller
         ];
     }
 
-    /**
-     * Miniatura de 320px para as fotografias, para a lista não puxar imagens de 5 MB.
-     * Só para o que o GD sabe ler: um HEIC do iPhone fica sem miniatura e mostra o ícone.
-     */
     private function criarMiniatura(string $caminho): ?string
     {
-        if (!extension_loaded('gd')) {
-            return null;
-        }
-
-        $origem = Storage::disk(self::DISK)->path($caminho);
-        $info = @getimagesize($origem);
-
-        if (!$info) {
-            return null;
-        }
-
-        $imagem = match ($info[2]) {
-            IMAGETYPE_JPEG => @imagecreatefromjpeg($origem),
-            IMAGETYPE_PNG => @imagecreatefrompng($origem),
-            IMAGETYPE_WEBP => @imagecreatefromwebp($origem),
-            IMAGETYPE_GIF => @imagecreatefromgif($origem),
-            default => null,
-        };
-
-        if (!$imagem) {
-            return null;
-        }
-
-        $lado = 320;
-        $escala = min(1, $lado / max($info[0], $info[1]));
-        $mini = imagescale($imagem, max(1, (int) round($info[0] * $escala)), max(1, (int) round($info[1] * $escala)));
-        imagedestroy($imagem);
-
-        if (!$mini) {
-            return null;
-        }
-
-        // Fundo branco: um PNG transparente reduzido a JPEG ficaria preto
-        $fundo = imagecreatetruecolor(imagesx($mini), imagesy($mini));
-        imagefill($fundo, 0, 0, imagecolorallocate($fundo, 255, 255, 255));
-        imagecopy($fundo, $mini, 0, 0, 0, 0, imagesx($mini), imagesy($mini));
-        imagedestroy($mini);
-
-        $destino = 'maintenance_files/thumbs/' . pathinfo($caminho, PATHINFO_FILENAME) . '.jpg';
-        Storage::disk(self::DISK)->makeDirectory('maintenance_files/thumbs');
-
-        ob_start();
-        imagejpeg($fundo, null, 72);
-        $conteudo = ob_get_clean();
-        imagedestroy($fundo);
-
-        Storage::disk(self::DISK)->put($destino, $conteudo);
-
-        return $destino;
+        return MaintenanceSync::miniatura($caminho);
     }
 
     /** Guarda os ficheiros de um campo e devolve quantos ficaram. */

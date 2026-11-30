@@ -130,6 +130,25 @@
                        line-height: 1; font-size: .85rem; box-shadow: 0 1px 4px rgba(19, 34, 56, .25); opacity: 0; }
     .mt-foto:hover .apagar { opacity: 1; }
     .mt-foto .apagar:hover { color: #fff; background: #b3261e; }
+
+    /* Passar ao técnico */
+    .mt-sel-caixa { display: inline-flex; align-items: center; margin-right: .35rem; vertical-align: middle; }
+    .mt-sel-caixa input { width: 1.05rem; height: 1.05rem; cursor: pointer; accent-color: #2563eb; }
+    .mt-grupo .mt-sel-grupo { display: inline-flex; align-items: center; gap: .3rem; font-size: .74rem; font-weight: 700; color: #475569; cursor: pointer; margin: 0; }
+    .mt-grupo .mt-sel-grupo input { accent-color: #2563eb; }
+    .mt-pedido { display: inline-flex; align-items: center; gap: .3rem; margin-top: .35rem; padding: .15rem .55rem; border-radius: 8px;
+                 background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-size: .74rem; font-weight: 700;
+                 text-decoration: none !important; white-space: nowrap; }
+    .mt-pedido:hover { background: #dbeafe; color: #1e3a8a; }
+    .mt-pedido.pendente { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
+    .mt-pedido-origem { display: inline-block; margin-top: .15rem; font-size: .72rem; color: #1d4ed8; }
+    .mt-barra-sel { position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%); z-index: 1040; display: none;
+                    align-items: center; gap: .75rem; padding: .6rem .7rem .6rem 1.1rem; border-radius: 14px; background: #0f172a;
+                    color: #fff; box-shadow: 0 14px 34px rgba(15, 23, 42, .35); font-weight: 700; }
+    .mt-barra-sel.on { display: inline-flex; }
+    .mt-barra-sel .btn-link { color: #cbd5e1; }
+    .mt-passar-lojas { max-height: 9rem; overflow: auto; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
+                       padding: .4rem .6rem; font-size: .82rem; }
 </style>
 @endpush
 
@@ -302,6 +321,11 @@
                                                 {{ $g->label }}
                                                 @if($g->tipo === 'agora')<span class="agora">{{ __('este mês') }}</span>@endif
                                             </span>
+                                            @if($row->grupoTipo !== 'sem')
+                                                <label class="mt-sel-grupo" title="{{ __('Selecionar as lojas deste grupo que ainda não foram passadas a ninguém') }}">
+                                                    <input type="checkbox" data-grupo="{{ $row->grupo }}"> {{ __('selecionar') }}
+                                                </label>
+                                            @endif
                                             <span class="contas">
                                                 {{ trans_choice('{1} :count loja|[2,*] :count lojas', $g->total, ['count' => $g->total]) }}
                                                 @if($g->tipo !== 'atraso' && $g->tipo !== 'sem')
@@ -327,6 +351,10 @@
                             @endif
                             <tr style="--cliente: {{ $cliente['color'] ?? 'transparent' }}">
                                 <td class="mt-store">
+                                    @if($row->maintenance && !$row->record && !$row->pedido && $row->status !== 'contrato_futuro')
+                                        <span class="mt-sel-caixa"><input type="checkbox" class="mt-sel" value="{{ $row->maintenance->id }}" data-grupo="{{ $row->grupo }}"
+                                               data-loja="{{ $row->store->codigo_loja }} — {{ $row->store->nome_loja }}" title="{{ __('Selecionar para passar ao técnico') }}"></span>
+                                    @endif
                                     @if($cliente)
                                         <span class="mt-cliente"
                                               style="--grad: {{ $cliente['gradiente'] }}; --txt: {{ $cliente['texto'] }}; --sombra: {{ $cliente['sombra'] }}">
@@ -381,6 +409,15 @@
                                 </td>
                                 <td>
                                     <span class="mt-badge" style="--bg: {{ $state['bg'] }}; --fg: {{ $state['color'] }}"><i class="fas {{ $state['icon'] }}"></i> {{ __($state['label']) }}</span>
+                                    @if(!$row->record && $row->pedido && $row->pedido->estado !== 'concluido')
+                                        <div>
+                                            <a href="{{ route('backoffice.technical_requests.show', $row->pedido->id) }}" class="mt-pedido {{ $row->pedido->data_agendamento ? '' : 'pendente' }}"
+                                               title="{{ __('Pedido #:n — abrir', ['n' => $row->pedido->id]) }}">
+                                                <i class="fas fa-user-cog"></i> {{ $row->pedido->assignedTechnician->name ?? __('Por atribuir') }}
+                                                · {{ $row->pedido->data_agendamento ? \Illuminate\Support\Carbon::parse($row->pedido->data_agendamento)->format('d/m') : __('por agendar') }}
+                                            </a>
+                                        </div>
+                                    @endif
                                     @if($row->status === 'atrasada')
                                         <div class="small text-danger mt-1">{{ $row->end->diffInDays(now()->startOfDay()) }} {{ __('dias de atraso') }}</div>
                                     @elseif($row->status === 'janela' && $row->maintenance->isFlexivel())
@@ -396,6 +433,11 @@
                                     @if($row->record)
                                         <span class="mt-done-date"><i class="fa fa-check-circle"></i> {{ $row->record->data_realizada->format('d/m/Y') }}</span>
                                         @if($row->record->technician)<div>{{ $row->record->technician->name }}</div>@endif
+                                        @if($row->record->technical_request_id)
+                                            <a href="{{ route('backoffice.technical_requests.show', $row->record->technical_request_id) }}" class="mt-pedido-origem">
+                                                <i class="fas fa-link"></i> {{ __('fechada no pedido #:n', ['n' => $row->record->technical_request_id]) }}
+                                            </a>
+                                        @endif
                                         @if($row->record->observacoes)<div class="text-muted">{{ \Illuminate\Support\Str::limit($row->record->observacoes, 60) }}</div>@endif
                                         @php($folhas = $row->record->files->where('tipo', 'folha'))
                                         @php($fotos = $row->record->files->where('tipo', 'foto'))
@@ -477,6 +519,12 @@
                                             <button class="btn btn-sm btn-outline-secondary" title="{{ __('Anular registo') }}"><i class="fa fa-undo"></i></button>
                                         </form>
                                     @else
+                                        @if(!$row->pedido && $row->status !== 'contrato_futuro')
+                                            <button type="button" class="btn btn-sm btn-outline-primary mt-passar-um" title="{{ __('Passar ao técnico') }}"
+                                                    data-id="{{ $row->maintenance->id }}" data-loja="{{ $row->store->codigo_loja }} — {{ $row->store->nome_loja }}">
+                                                <i class="fas fa-user-plus"></i> {{ __('Passar') }}
+                                            </button>
+                                        @endif
                                         <button type="button" class="btn btn-sm btn-success" data-toggle="modal" data-target="#mt-done"
                                                 data-action="{{ route('backoffice.maintenances.done', $row->maintenance->id) }}"
                                                 data-store="{{ $row->store->codigo_loja }} — {{ $row->store->nome_loja }}"
@@ -550,6 +598,56 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">{{ __('Cancelar') }}</button>
                 <button type="submit" class="btn btn-success"><i class="fa fa-check"></i> {{ __('Marcar como feita') }}</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{-- Barra das lojas selecionadas --}}
+<div class="mt-barra-sel" id="mt-barra-sel">
+    <span><i class="fas fa-check-square"></i> <span id="mt-sel-n">0</span> {{ __('selecionadas') }}</span>
+    <button type="button" class="btn btn-sm btn-primary" id="mt-passar-sel"><i class="fas fa-user-plus"></i> {{ __('Passar ao técnico') }}</button>
+    <button type="button" class="btn btn-sm btn-link" id="mt-sel-limpar">{{ __('Limpar') }}</button>
+</div>
+
+{{-- Modal: passar ao técnico (uma ou várias lojas) --}}
+<div class="modal fade" id="mt-passar" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <form method="POST" action="{{ route('backoffice.maintenances.assign') }}" class="modal-content" id="mt-passar-form">
+            @csrf
+            <input type="hidden" name="ano" value="{{ $year }}">
+            <div id="mt-passar-ids"></div>
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-user-plus text-primary"></i> {{ __('Passar ao técnico') }} · {{ $year }}</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="small text-muted mb-1" id="mt-passar-titulo"></p>
+                <div class="mt-passar-lojas mb-3" id="mt-passar-lojas"></div>
+                <div class="form-group">
+                    <label class="small mb-1">{{ __('Técnico') }}</label>
+                    <select name="user_id" class="form-control" required>
+                        <option value="">{{ __('Escolha o técnico') }}</option>
+                        @foreach($users as $u)
+                            <option value="{{ $u->id }}">{{ $u->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="small mb-1">{{ __('Dia') }} <span class="text-muted">({{ __('opcional') }})</span></label>
+                    <input type="date" name="dia" class="form-control">
+                    <small class="form-text text-muted">{{ __('Com dia, o pedido fica "Agendado"; sem dia, fica "Pendente" e agenda-se depois.') }}</small>
+                </div>
+                <div class="form-group mb-0">
+                    <label class="small mb-1">{{ __('Observações para o técnico') }} <span class="text-muted">({{ __('opcional') }})</span></label>
+                    <textarea name="observacoes" class="form-control" rows="2"></textarea>
+                </div>
+                <p class="small text-muted mt-3 mb-0"><i class="fa fa-info-circle"></i>
+                    {{ __('É criado um pedido "Manutenção" para cada loja. Quando o técnico o fechar, a manutenção fica feita aqui, com os anexos dele.') }}</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">{{ __('Cancelar') }}</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane"></i> {{ __('Passar') }}</button>
             </div>
         </form>
     </div>
@@ -682,6 +780,41 @@
             $('#mt-edit-date').val(b.data('mes') || '');
             $('#mt-edit-notes').val(b.data('notes') || '');
         });
+
+        // Passar ao técnico: uma loja (botão da linha) ou as selecionadas (barra em baixo)
+        var textos = { uma: @json(__('Esta loja:')), varias: @json(__(':n lojas:')) };
+        var abrirPassar = function (lojas) {
+            var ids = $('#mt-passar-ids').empty(), lista = $('#mt-passar-lojas').empty();
+            lojas.forEach(function (l) {
+                ids.append($('<input type="hidden" name="manutencoes[]">').val(l.id));
+                lista.append($('<div>').text(l.loja));
+            });
+            $('#mt-passar-titulo').text(lojas.length === 1 ? textos.uma : textos.varias.replace(':n', lojas.length));
+            $('#mt-passar').modal('show');
+        };
+        var atualizarBarra = function () {
+            var n = $('.mt-sel:checked').length;
+            $('#mt-sel-n').text(n);
+            $('#mt-barra-sel').toggleClass('on', n > 0);
+            $('.mt-sel-grupo input').each(function () {
+                var doGrupo = $('.mt-sel[data-grupo="' + $(this).data('grupo') + '"]');
+                $(this).prop('checked', doGrupo.length > 0 && doGrupo.filter(':checked').length === doGrupo.length);
+                $(this).closest('label').toggle(doGrupo.length > 0);
+            });
+        };
+        $(document).on('change', '.mt-sel', atualizarBarra);
+        $(document).on('change', '.mt-sel-grupo input', function () {
+            $('.mt-sel[data-grupo="' + $(this).data('grupo') + '"]').prop('checked', this.checked);
+            atualizarBarra();
+        });
+        $('#mt-sel-limpar').on('click', function () { $('.mt-sel').prop('checked', false); atualizarBarra(); });
+        $('#mt-passar-sel').on('click', function () {
+            abrirPassar($('.mt-sel:checked').map(function () { return { id: this.value, loja: $(this).data('loja') }; }).get());
+        });
+        $(document).on('click', '.mt-passar-um', function () {
+            abrirPassar([{ id: $(this).data('id'), loja: $(this).data('loja') }]);
+        });
+        atualizarBarra();
 
         if ($('.selectpicker').length && $.fn.selectpicker) $('.selectpicker').selectpicker();
     });
