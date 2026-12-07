@@ -821,17 +821,15 @@ class TechnicalRequestController extends Controller
             ->sortBy(fn (TechnicalRequest $p) => $p->diaNoQuadro())
             ->values();
 
-        // Os técnicos da casa, mais quem tenha pedidos nesta semana sem ser técnico
+        // Só os técnicos (ativos): os pedidos de outras pessoas (software, coordenação) não entram no quadro
         $tecnicos = User::whereHas('role', fn ($q) => $q->where('name', 'user'))
             ->whereNull('deleted_at')
             ->where('is_active', true)
             ->orderBy('name')
             ->get(['id', 'name', 'email']);
+        $doQuadro = fn (TechnicalRequest $p) => !$p->assigned_technician_id || $tecnicos->contains('id', $p->assigned_technician_id);
 
-        $tecnicos = $tecnicos->concat(
-            $agendados->pluck('assignedTechnician')->filter()
-                ->unique('id')->reject(fn ($u) => $tecnicos->contains('id', $u->id))->values()
-        );
+        $agendados = $agendados->filter($doQuadro)->values();
 
         // Chave técnico_dia, para a vista ir buscar a célula sem andar a filtrar
         $celulas = $agendados->groupBy(
@@ -846,6 +844,7 @@ class TechnicalRequestController extends Controller
             ->whereNull('data_agendamento')
             ->whereIn('estado', ['pendente', 'agendado', 'aguarda_peca'])
             ->get()
+            ->filter($doQuadro)
             // Dentro de cada técnico, a mesma zona fica junta: é assim que se enche um dia
             ->sortBy(fn (TechnicalRequest $p) => sprintf(
                 '%s-%d-%s',
