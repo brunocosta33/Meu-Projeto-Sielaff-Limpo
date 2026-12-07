@@ -208,60 +208,9 @@ class MaintenanceSync
         ]);
     }
 
-    /**
-     * Miniatura de 320px para as fotografias, para a lista não puxar imagens de 5 MB.
-     * Só para o que o GD sabe ler: um HEIC do iPhone fica sem miniatura e mostra o ícone.
-     */
+    /** Miniatura de 320px para as fotografias das manutenções. */
     public static function miniatura(string $caminho): ?string
     {
-        if (!extension_loaded('gd')) {
-            return null;
-        }
-
-        $origem = Storage::disk(self::DISCO_MANUTENCOES)->path($caminho);
-        $info = @getimagesize($origem);
-
-        if (!$info) {
-            return null;
-        }
-
-        $imagem = match ($info[2]) {
-            IMAGETYPE_JPEG => @imagecreatefromjpeg($origem),
-            IMAGETYPE_PNG => @imagecreatefrompng($origem),
-            IMAGETYPE_WEBP => @imagecreatefromwebp($origem),
-            IMAGETYPE_GIF => @imagecreatefromgif($origem),
-            default => null,
-        };
-
-        if (!$imagem) {
-            return null;
-        }
-
-        $lado = 320;
-        $escala = min(1, $lado / max($info[0], $info[1]));
-        $mini = imagescale($imagem, max(1, (int) round($info[0] * $escala)), max(1, (int) round($info[1] * $escala)));
-        imagedestroy($imagem);
-
-        if (!$mini) {
-            return null;
-        }
-
-        // Fundo branco: um PNG transparente reduzido a JPEG ficaria preto
-        $fundo = imagecreatetruecolor(imagesx($mini), imagesy($mini));
-        imagefill($fundo, 0, 0, imagecolorallocate($fundo, 255, 255, 255));
-        imagecopy($fundo, $mini, 0, 0, 0, 0, imagesx($mini), imagesy($mini));
-        imagedestroy($mini);
-
-        $destino = 'maintenance_files/thumbs/' . pathinfo($caminho, PATHINFO_FILENAME) . '.jpg';
-        Storage::disk(self::DISCO_MANUTENCOES)->makeDirectory('maintenance_files/thumbs');
-
-        ob_start();
-        imagejpeg($fundo, null, 72);
-        $conteudo = ob_get_clean();
-        imagedestroy($fundo);
-
-        Storage::disk(self::DISCO_MANUTENCOES)->put($destino, $conteudo);
-
-        return $destino;
+        return \App\Support\Miniatura::criar($caminho, 'maintenance_files/thumbs', 320, self::DISCO_MANUTENCOES);
     }
 }

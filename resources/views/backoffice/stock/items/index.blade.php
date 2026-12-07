@@ -122,6 +122,7 @@
                     <table class="table table-hover align-middle">
                         <thead>
                             <tr>
+                                <th style="width: 64px"></th>
                                 <th>{{ __('Referência') }}</th>
                                 <th>{{ __('Nome') }}</th>
                                 <th>{{ __('Armazém') }}</th>
@@ -142,6 +143,17 @@
                                     $isLow = $item->warehouse_stock <= $item->minimum_stock;
                                 @endphp
                                 <tr data-item-row="{{ $item->id }}">
+                                    <td>
+                                        @if($item->temImagem())
+                                            <a href="{{ route('backoffice.stock.items.image', $item) }}" class="st-foto" data-toggle="modal" data-target="#st-foto-modal"
+                                               data-src="{{ route('backoffice.stock.items.image', $item) }}?v={{ $item->updated_at?->timestamp }}" data-nome="{{ $item->reference }} — {{ $item->name }}"
+                                               title="{{ __('Ver fotografia') }}">
+                                                <img src="{{ route('backoffice.stock.items.image.thumb', $item) }}?v={{ $item->updated_at?->timestamp }}" alt="{{ $item->name }}" loading="lazy">
+                                            </a>
+                                        @else
+                                            <span class="st-foto vazia" title="{{ __('Sem fotografia') }}"><i class="fas fa-camera"></i></span>
+                                        @endif
+                                    </td>
                                     <td>
                                         <strong>{{ $item->reference }}</strong>
                                         @if($item->description)
@@ -178,7 +190,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="{{ $canManageWarehouse ? 8 : 7 }}" class="text-center text-muted py-4">
+                                    <td colspan="{{ $canManageWarehouse ? 9 : 8 }}" class="text-center text-muted py-4">
                                         {{ __('Ainda não existem peças registadas.') }}
                                     </td>
                                 </tr>
@@ -201,7 +213,44 @@
 @endsection
 
 @section('foot-scripts')
+{{-- A fotografia de um artigo, em grande --}}
+<div class="modal fade" id="st-foto-modal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="st-foto-nome"></h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body text-center" style="background: #0f172a">
+                <img id="st-foto-img" src="" alt="" style="max-width: 100%; max-height: 70vh; border-radius: 8px">
+            </div>
+            <div class="modal-footer">
+                <a id="st-foto-abrir" href="#" target="_blank" rel="noopener" class="btn btn-outline-primary">
+                    <i class="fa fa-external-link-alt"></i> {{ __('Abrir em separado') }}
+                </a>
+                <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">{{ __('Fechar') }}</button>
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+    .st-foto { display: inline-flex; width: 52px; height: 52px; border-radius: 10px; overflow: hidden; border: 1px solid #e2e8f0;
+               background: #fff; align-items: center; justify-content: center; }
+    .st-foto img { width: 100%; height: 100%; object-fit: cover; transition: transform .15s; }
+    a.st-foto:hover img { transform: scale(1.08); }
+    .st-foto.vazia { background: #f8fafc; border-style: dashed; color: #cbd5e1; font-size: 1.1rem; }
+</style>
 <script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.jQuery) {
+        $('#st-foto-modal').on('show.bs.modal', function (e) {
+            var b = $(e.relatedTarget);
+            $('#st-foto-img').attr('src', b.data('src'));
+            $('#st-foto-nome').text(b.data('nome'));
+            $('#st-foto-abrir').attr('href', b.data('src'));
+        });
+    }
+});
 document.addEventListener('DOMContentLoaded', function () {
     const alertBox = document.getElementById('stockAjaxAlert');
     const forms = document.querySelectorAll('[data-stock-operation-form]');

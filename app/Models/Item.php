@@ -16,11 +16,18 @@ class Item extends Model
         'warehouse_stock',
         'minimum_stock',
         'is_active',
+        'imagem_path',
+        'imagem_thumb_path',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
     ];
+
+    public function temImagem(): bool
+    {
+        return (bool) $this->imagem_path;
+    }
 
     public function technicianStocks()
     {

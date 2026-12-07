@@ -28,6 +28,16 @@ class UpsertItemRequest extends FormRequest
             'warehouse_stock' => 'nullable|integer|min:0',
             'minimum_stock' => 'required|integer|min:0',
             'is_active' => 'nullable|boolean',
+            'imagem' => 'nullable|file|mimes:jpg,jpeg,png,webp,gif|max:15360',
+            'remover_imagem' => 'nullable|boolean',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'imagem.mimes' => __('A fotografia tem de ser JPG, PNG, WEBP ou GIF.'),
+            'imagem.max' => __('A fotografia não pode ter mais de 15 MB.'),
         ];
     }
 }

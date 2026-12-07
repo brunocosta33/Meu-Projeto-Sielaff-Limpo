@@ -16,6 +16,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Facades\Excel;
@@ -82,7 +83,8 @@ class StockController extends Controller
     {
         abort_unless($this->canManageWarehouse(), 403);
 
-        Item::create($this->normalizeItemData($request));
+        $item = Item::create($this->normalizeItemData($request));
+        $this->guardarImagem($request, $item);
 
         flash(__('Peça criada com sucesso.'))->success();
 
@@ -101,6 +103,7 @@ class StockController extends Controller
         abort_unless($this->canManageWarehouse(), 403);
 
         $item->update($this->normalizeItemData($request));
+        $this->guardarImagem($request, $item);
 
         flash(__('Peça atualizada com sucesso.'))->success();
 
@@ -129,6 +132,7 @@ class StockController extends Controller
         }
 
         $nome = $item->name;
+        $this->apagarImagem($item);
         $item->delete();
         flash(__('Artigo :artigo apagado do catálogo.', ['artigo' => $nome]))->success();
 
@@ -447,6 +451,51 @@ class StockController extends Controller
         flash(__('Movimento removido e stock reposto com sucesso.'))->success();
 
         return redirect()->route('backoffice.stock.movements.index');
+    }
+
+    /** A fotografia do artigo (abre no browser; só com sessão iniciada). */
+    public function itemImage(Item $item)
+    {
+        return $this->servirImagem($item, false);
+    }
+
+    public function itemImageThumb(Item $item)
+    {
+        return $this->servirImagem($item, true);
+    }
+
+    private function servirImagem(Item $item, bool $miniatura)
+    {
+        $caminho = $miniatura && $item->imagem_thumb_path && Storage::disk(self::DISCO_IMAGENS)->exists($item->imagem_thumb_path)
+            ? $item->imagem_thumb_path
+            : $item->imagem_path;
+
+        abort_unless($caminho && Storage::disk(self::DISCO_IMAGENS)->exists($caminho), 404);
+
+        return Storage::disk(self::DISCO_IMAGENS)->response($caminho, null, ['Cache-Control' => 'private, max-age=86400']);
+    }
+
+    private const DISCO_IMAGENS = 'local';
+
+    /** Nova fotografia (substitui a anterior) ou "remover fotografia". */
+    private function guardarImagem(UpsertItemRequest $request, Item $item): void
+    {
+        if ($request->hasFile('imagem')) {
+            $this->apagarImagem($item);
+            $caminho = $request->file('imagem')->store('stock_items', self::DISCO_IMAGENS);
+            $item->update([
+                'imagem_path' => $caminho,
+                'imagem_thumb_path' => \App\Support\Miniatura::criar($caminho, 'stock_items/thumbs', 240, self::DISCO_IMAGENS),
+            ]);
+        } elseif ($request->boolean('remover_imagem')) {
+            $this->apagarImagem($item);
+            $item->update(['imagem_path' => null, 'imagem_thumb_path' => null]);
+        }
+    }
+
+    private function apagarImagem(Item $item): void
+    {
+        Storage::disk(self::DISCO_IMAGENS)->delete(array_filter([$item->imagem_path, $item->imagem_thumb_path]));
     }
 
     private function normalizeItemData(UpsertItemRequest $request): array

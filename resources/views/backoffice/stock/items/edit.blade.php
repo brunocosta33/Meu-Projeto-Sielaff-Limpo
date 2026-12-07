@@ -9,7 +9,7 @@
 
 <div class="row">
     <div class="col-xl-8">
-        <form method="POST" action="{{ route('backoffice.stock.items.update', $item) }}">
+        <form method="POST" action="{{ route('backoffice.stock.items.update', $item) }}" enctype="multipart/form-data">
             @csrf
             @method('PUT')
             @include('backoffice.stock.items.partials.form', ['isEdit' => true])

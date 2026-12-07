@@ -1,4 +1,10 @@
 {
+    "A fotografia não pode ter mais de 15 MB.": "La foto no puede superar los 15 MB.",
+    "Ver fotografia": "Ver foto",
+    "Sem fotografia": "Sin foto",
+    "JPG, PNG ou WEBP, até 15 MB. No telemóvel pode tirar a fotografia na hora.": "JPG, PNG o WEBP, hasta 15 MB. En el móvil puede hacer la foto al momento.",
+    "A fotografia tem de ser JPG, PNG, WEBP ou GIF.": "La foto debe ser JPG, PNG, WEBP o GIF.",
+    "Remover a fotografia": "Quitar la foto",
     "{1} :count concluído|[2,*] :count concluídos": "{1} :count concluido|[2,*] :count concluidos",
     "dddd, D [de] MMMM": "dddd, D [de] MMMM",
     ":n lojas:": ":n tiendas:",

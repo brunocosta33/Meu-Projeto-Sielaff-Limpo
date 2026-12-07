@@ -1,4 +1,10 @@
 {
+  "A fotografia não pode ter mais de 15 MB.": "Das Foto darf nicht größer als 15 MB sein.",
+  "Ver fotografia": "Foto ansehen",
+  "Sem fotografia": "Kein Foto",
+  "JPG, PNG ou WEBP, até 15 MB. No telemóvel pode tirar a fotografia na hora.": "JPG, PNG oder WEBP, bis 15 MB. Am Handy kann das Foto direkt aufgenommen werden.",
+  "A fotografia tem de ser JPG, PNG, WEBP ou GIF.": "Das Foto muss JPG, PNG, WEBP oder GIF sein.",
+  "Remover a fotografia": "Foto entfernen",
   "{1} :count concluído|[2,*] :count concluídos": "{1} :count erledigt|[2,*] :count erledigt",
   "dddd, D [de] MMMM": "dddd, D. MMMM",
   ":n lojas:": ":n Filialen:",
