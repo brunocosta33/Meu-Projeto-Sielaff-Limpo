@@ -346,7 +346,6 @@ class StoreMaintenanceController extends Controller
             $pedido->fill([
                 'estado' => 'concluido',
                 'data_resolucao' => Carbon::parse($data['data_realizada'])->endOfDay(),
-                'data_agendamento' => null,
                 'assigned_technician_id' => $pedido->assigned_technician_id ?: ($data['user_id'] ?? null),
                 'updated_by' => auth()->id(),
             ])->saveQuietly();

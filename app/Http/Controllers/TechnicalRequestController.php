@@ -271,6 +271,11 @@ class TechnicalRequestController extends Controller
             $data = $this->normalizeTechnicalRequestData($data);
             $data['updated_by'] = auth()->id();
 
+            // Ao concluir, o dia marcado fica: o pedido continua no quadro da semana, a verde
+            if ($data['estado'] === 'concluido' && empty($data['data_agendamento'])) {
+                $data['data_agendamento'] = $req->data_agendamento;
+            }
+
             if (
                 (
                     !$request->exists('machine_id') ||
@@ -291,9 +296,12 @@ class TechnicalRequestController extends Controller
 
             $data['updated_by'] = auth()->id();
             $data['observacoes'] = $data['observacoes'] ?? null;
-            $data['data_agendamento'] = $data['estado'] === 'agendado'
-                ? ($data['data_agendamento'] ?? $req->data_agendamento)
-                : null;
+            // Ao concluir, o dia marcado fica: o pedido continua no quadro da semana, a verde
+            $data['data_agendamento'] = match ($data['estado']) {
+                'agendado' => $data['data_agendamento'] ?? $req->data_agendamento,
+                'concluido' => $req->data_agendamento,
+                default => null,
+            };
             $data['data_resolucao'] = $data['estado'] === 'concluido'
                 ? ($data['data_resolucao'] ?? Carbon::now()->toDateTimeString())
                 : null;
@@ -808,10 +816,10 @@ class TechnicalRequestController extends Controller
         $fim = $inicio->copy()->addDays(self::DIAS_DA_SEMANA - 1);
 
         $agendados = TechnicalRequest::with(['store', 'machine', 'machines.machine', 'assignedTechnician'])
-            ->whereNotNull('data_agendamento')
-            ->whereBetween('data_agendamento', [$inicio->copy()->startOfDay(), $fim->copy()->endOfDay()])
-            ->orderBy('data_agendamento')
-            ->get();
+            ->doQuadroEntre($inicio->copy()->startOfDay(), $fim->copy()->endOfDay())
+            ->get()
+            ->sortBy(fn (TechnicalRequest $p) => $p->diaNoQuadro())
+            ->values();
 
         // Os técnicos da casa, mais quem tenha pedidos nesta semana sem ser técnico
         $tecnicos = User::whereHas('role', fn ($q) => $q->where('name', 'user'))
@@ -827,7 +835,7 @@ class TechnicalRequestController extends Controller
 
         // Chave técnico_dia, para a vista ir buscar a célula sem andar a filtrar
         $celulas = $agendados->groupBy(
-            fn (TechnicalRequest $p) => ($p->assigned_technician_id ?? 0) . '_' . $p->data_agendamento->toDateString()
+            fn (TechnicalRequest $p) => ($p->assigned_technician_id ?? 0) . '_' . $p->diaNoQuadro()->toDateString()
         );
 
         // Os que ainda não têm dia, arrumados por técnico: o técnico já vem atribuído
@@ -889,11 +897,10 @@ class TechnicalRequestController extends Controller
 
         $pedidos = TechnicalRequest::with(['store', 'machine', 'machines.machine'])
             ->where('assigned_technician_id', $eu->id)
-            ->whereNotNull('data_agendamento')
-            ->whereBetween('data_agendamento', [$inicio->copy()->startOfDay(), $fim->copy()->endOfDay()])
-            ->orderBy('data_agendamento')
+            ->doQuadroEntre($inicio->copy()->startOfDay(), $fim->copy()->endOfDay())
             ->get()
-            ->groupBy(fn (TechnicalRequest $p) => $p->data_agendamento->toDateString());
+            ->sortBy(fn (TechnicalRequest $p) => $p->diaNoQuadro())
+            ->groupBy(fn (TechnicalRequest $p) => $p->diaNoQuadro()->toDateString());
 
         // Os que já são dele mas ainda não têm dia marcado
         $semDia = TechnicalRequest::with(['store', 'machine'])

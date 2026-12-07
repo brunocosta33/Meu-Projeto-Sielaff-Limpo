@@ -104,6 +104,35 @@ class TechnicalRequest extends Model
         });
     }
 
+    /**
+     * O que aparece no quadro da semana entre duas datas: o que está marcado para esses dias
+     * (aberto ou já concluído) e, dos concluídos que ficaram sem dia marcado (fechados antes
+     * de o dia se manter ao concluir), os que foram fechados nesses dias por um técnico.
+     */
+    public function scopeDoQuadroEntre($query, $inicio, $fim)
+    {
+        return $query->where(fn ($q) => $q
+            ->whereBetween('data_agendamento', [$inicio, $fim])
+            ->orWhere(fn ($f) => $f
+                ->whereNull('data_agendamento')
+                ->where('estado', 'concluido')
+                ->whereNotNull('assigned_technician_id')
+                ->whereBetween('data_resolucao', [$inicio, $fim])));
+    }
+
+    /** O dia em que o pedido aparece no quadro: o marcado ou, se não houver, o do fecho. */
+    public function diaNoQuadro(): ?\Illuminate\Support\Carbon
+    {
+        $dia = $this->data_agendamento ?? $this->data_resolucao;
+
+        return $dia ? \Illuminate\Support\Carbon::parse($dia) : null;
+    }
+
+    public function isConcluido(): bool
+    {
+        return $this->estado === 'concluido';
+    }
+
     /** Ficou marcado para um dia que já passou e ainda não foi fechado? */
     public function ficouPorFechar(): bool
     {

@@ -35,6 +35,9 @@
     .ms-dia.hoje > header .n { background: #fff; color: #0b5ed7; }
     .ms-dia.vazio { opacity: .75; }
 
+    /* Já concluído: fica no dia, a verde */
+    .ms-paragem.feito { background: #ecfdf3; }
+    .ms-feito { display: inline-block; margin-left: .3rem; color: #15803d; font-weight: 800; }
     .ms-paragem { display: block; padding: .6rem .9rem; border-top: 1px solid #f1f5f9; text-decoration: none !important;
                   border-left: 5px solid var(--p, #cbd5e1); }
     .ms-paragem:first-of-type { border-top: 0; }
@@ -90,7 +93,7 @@
         </header>
 
         @forelse($doDia as $p)
-            <div class="ms-paragem" style="--p: {{ $cores[$p->prioridade] ?? '#cbd5e1' }}">
+            <div class="ms-paragem {{ $p->isConcluido() ? 'feito' : '' }}" style="--p: {{ $p->isConcluido() ? '#16a34a' : ($cores[$p->prioridade] ?? '#cbd5e1') }}">
                 @php($cliente = $p->store?->clienteConfig())
                 @php($morada = collect([$p->store?->morada, $p->store?->codigo_postal, $p->store?->cidade])->filter()->implode(', '))
                 <div class="ms-topo">
@@ -115,6 +118,7 @@
                         · <span class="ms-serie">{{ $series->implode(' · ') }}</span>
                     @endif
                     @if($p->estado === 'aguarda_peca')<span class="peca">· {{ __('Aguarda Peça') }}</span>@endif
+                    @if($p->isConcluido())<span class="ms-feito"><i class="fas fa-check-circle"></i> {{ __('Concluído') }}</span>@endif
                 </div>
                 @if($p->descricao_problema)
                     <div class="ms-avaria">{{ $p->descricao_problema }}</div>

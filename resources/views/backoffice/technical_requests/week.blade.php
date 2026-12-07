@@ -48,6 +48,12 @@
                  margin-bottom: .3rem; cursor: grab; text-decoration: none !important;
                  box-shadow: 0 1px 2px rgba(19, 34, 56, .06); }
     .sm-pedido:hover { box-shadow: 0 4px 10px rgba(19, 34, 56, .12); }
+    /* Concluído pelo técnico: fica no dia, a verde, e já não se arrasta */
+    .sm-pedido.feito { background: #ecfdf3; border-color: #a7f3d0; border-left-color: #16a34a; cursor: pointer; }
+    .sm-pedido.feito .loja { color: #14532d; }
+    .sm-pedido.feito .avaria { color: #3f6b52; }
+    .sm-pedido .feito-l { display: block; margin-top: .15rem; font-size: .7rem; font-weight: 800; color: #15803d; }
+    .sm-tecnico .feitos { color: #15803d; font-weight: 700; }
     .sm-pedido .topo { display: flex; align-items: center; gap: .25rem; margin-bottom: .1rem; padding-right: .8rem; }
     .sm-pedido .n { font-size: .68rem; font-weight: 800; color: #94a3b8; margin-right: auto; }
     .sm-chip { font-size: .6rem; font-weight: 800; text-transform: uppercase; letter-spacing: .03em;
@@ -130,11 +136,12 @@
             @forelse($tecnicos as $tecnico)
                 @php($cor = \App\Services\HotlineRotation::PIQUETE_COLORS[$loop->index % count(\App\Services\HotlineRotation::PIQUETE_COLORS)])
                 @php($totalSemana = $dias->sum(fn ($d) => count($celulas[$tecnico->id . '_' . $d->toDateString()] ?? [])))
+                @php($feitosSemana = $dias->sum(fn ($d) => collect($celulas[$tecnico->id . '_' . $d->toDateString()] ?? [])->filter->isConcluido()->count()))
                 <div class="sm-tecnico" style="--c: {{ $cor }}">
                     <span class="bola">{{ \App\Services\HotlineChecklist::iniciais($tecnico->name) }}</span>
                     <div>
                         <div class="nome">{{ $tecnico->name }}</div>
-                        <div class="n">{{ trans_choice('{0} sem pedidos|{1} :count pedido|[2,*] :count pedidos', $totalSemana, ['count' => $totalSemana]) }}</div>
+                        <div class="n">{{ trans_choice('{0} sem pedidos|{1} :count pedido|[2,*] :count pedidos', $totalSemana, ['count' => $totalSemana]) }}@if($feitosSemana) · <span class="feitos"><i class="fas fa-check"></i> {{ trans_choice('{1} :count concluído|[2,*] :count concluídos', $feitosSemana, ['count' => $feitosSemana]) }}</span>@endif</div>
                     </div>
                 </div>
 

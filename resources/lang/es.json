@@ -1,4 +1,5 @@
 {
+    "{1} :count concluído|[2,*] :count concluídos": "{1} :count concluido|[2,*] :count concluidos",
     "dddd, D [de] MMMM": "dddd, D [de] MMMM",
     ":n lojas:": ":n tiendas:",
     "Com dia, o pedido fica \"Agendado\"; sem dia, fica \"Pendente\" e agenda-se depois.": "Con día, el pedido queda \"Programado\"; sin día, queda \"Pendiente\" y se programa después.",

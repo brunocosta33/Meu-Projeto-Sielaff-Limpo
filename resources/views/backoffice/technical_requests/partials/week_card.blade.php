@@ -1,7 +1,9 @@
-{{-- Um pedido no quadro da semana. Arrasta-se; clicar abre o pedido. --}}
+{{-- Um pedido no quadro da semana. Arrasta-se; clicar abre o pedido.
+     Os concluídos ficam no dia, a verde, e já não se arrastam. --}}
 @php($cliente = $p->store?->clienteConfig())
+@php($feito = $p->isConcluido())
 @php($zonas = ['norte' => '#0f766e', 'centro' => '#b45309', 'sul' => '#be185d'])
-<a class="sm-pedido" draggable="{{ ($leitura ?? false) ? 'false' : 'true' }}"
+<a class="sm-pedido {{ $feito ? 'feito' : '' }}" draggable="{{ ($leitura ?? false) || $feito ? 'false' : 'true' }}"
    href="{{ route('backoffice.technical_requests.show', $p->id) }}"
    data-id="{{ $p->id }}"
    data-tec="{{ $p->assigned_technician_id }}"
@@ -40,11 +42,14 @@
         @endif
         @if($p->estado === 'aguarda_peca')<span class="peca">· {{ __('Aguarda Peça') }}</span>@endif
     </span>
+    @if($feito)
+        <span class="feito-l"><i class="fas fa-check-circle"></i> {{ __('Concluído') }}@if($p->data_resolucao) · {{ \Illuminate\Support\Carbon::parse($p->data_resolucao)->format('d/m H:i') }}@endif</span>
+    @endif
     @if($p->descricao_problema)
         <span class="avaria">{{ $p->descricao_problema }}</span>
     @endif
 
-    @unless($leitura ?? false)
+    @unless(($leitura ?? false) || $feito)
         @if($p->data_agendamento)
             <button type="button" class="tirar" title="{{ __('Tirar da semana') }}"><i class="fa fa-times"></i></button>
         @endif
