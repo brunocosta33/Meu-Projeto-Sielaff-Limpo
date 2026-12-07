@@ -187,7 +187,7 @@
         <div class="ck-dias-nav">
             <a class="ck-seta" href="{{ route('backoffice.checklist.index', ['dia' => $dia->copy()->subDay()->toDateString()]) }}"
                title="{{ __('Dia anterior') }}"><i class="fa fa-chevron-left"></i></a>
-            <span class="data">{{ \Illuminate\Support\Str::ucfirst($dia->isoFormat('dddd, D [de] MMMM')) }}</span>
+            <span class="data">{{ \Illuminate\Support\Str::ucfirst($dia->isoFormat(__('dddd, D [de] MMMM'))) }}</span>
             <a class="ck-seta" href="{{ route('backoffice.checklist.index', ['dia' => $dia->copy()->addDay()->toDateString()]) }}"
                title="{{ __('Dia seguinte') }}"><i class="fa fa-chevron-right"></i></a>
             @unless($hoje)

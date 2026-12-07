@@ -313,7 +313,7 @@
     .dashboard-compact .dashboard-agenda-item { padding-top: .35rem; padding-bottom: .35rem; }
 </style>
 @endpush
-@include('backoffice.partials.team_calendar', ['taskEvents' => $eventosCalendario])
+@include('backoffice.partials.team_calendar', ['taskEvents' => $eventosCalendario, 'vistaInicial' => 'semana'])
     <div class="col-md-6 col-xl-3 mb-3">
         <a href="{{ route('backoffice.technical_requests.index', ['assigned_technician_id' => 'unassigned']) }}" class="card text-white dashboard-kpi-card dashboard-card-link kpi-assign">
             <div class="card-body">

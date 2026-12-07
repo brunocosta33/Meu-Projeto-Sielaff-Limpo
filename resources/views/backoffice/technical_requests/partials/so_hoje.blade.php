@@ -3,7 +3,7 @@
     <div class="sh-aviso">
         <i class="fas fa-calendar-day"></i>
         <div>
-            <b>{{ \Illuminate\Support\Str::ucfirst(now()->isoFormat('dddd, D [de] MMMM')) }}</b>
+            <b>{{ \Illuminate\Support\Str::ucfirst(now()->isoFormat(__('dddd, D [de] MMMM'))) }}</b>
             <span>{{ __('Aqui aparece o que está marcado para hoje e o que ficou por fechar de dias anteriores.') }}</span>
         </div>
         <a href="{{ route('backoffice.technical_requests.my_week') }}">

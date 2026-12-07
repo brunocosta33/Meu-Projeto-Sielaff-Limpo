@@ -1,5 +1,11 @@
 {{-- Calendário da equipa (turnos Hotline/Piquete, férias, ausências e feriados), só de consulta.
-     Usado na dashboard e em Recursos Humanos → Horário da Equipa. --}}
+     Usado na dashboard e em Recursos Humanos → Horário da Equipa.
+     $vistaInicial = 'semana' abre na semana corrente (segunda a domingo), com o botão "Mês" para o mês todo. --}}
+@php
+    $calSemana = ($vistaInicial ?? 'mes') === 'semana';
+    $calVista = $calSemana ? 'dayGridWeek' : 'dayGridMonth';
+    $calBotoes = $calSemana ? 'dayGridWeek,dayGridMonth,timeGridDay' : 'dayGridMonth,timeGridWeek,timeGridDay';
+@endphp
 @push('styles')
 <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet" />
 <style>
@@ -36,6 +42,8 @@
     #calendar-agendamentos .fc-timegrid-slot-label-cushion, #calendar-agendamentos .fc-timegrid-axis-cushion { color: #3c4b5f; font-weight: 600; font-size: .78rem; }
     #calendar-agendamentos a.fc-event { cursor: default; }
     #calendar-agendamentos .fc-daygrid-event-harness { margin-bottom: 3px; }
+    /* Vista da semana: uma linha só, por isso os dias podem ser mais altos */
+    #calendar-agendamentos .fc-dayGridWeek-view .fc-daygrid-day-frame { min-height: 170px; }
 
     /* Turnos (Hotline e Piquete): blocos de cor cheia */
     .fc-duty-event { background: transparent !important; border: 0 !important; box-shadow: none !important; }
@@ -130,7 +138,7 @@
                 return ((parts[0] || '')[0] || '') + (parts.length > 1 ? parts[parts.length - 1][0] : '');
             };
             var calendar = new FullCalendar.Calendar(calendarEl, {
-                initialView: 'dayGridMonth',
+                initialView: @json($calVista),
                 locale: @json(app()->getLocale()),
                 firstDay: 1, // semana de segunda a domingo
                 fixedWeekCount: false,      // só as semanas que o mês ocupa
@@ -142,7 +150,8 @@
                 headerToolbar: {
                     left: 'prev,next today',
                     center: 'title',
-                    right: 'dayGridMonth,timeGridWeek,timeGridDay'
+                    // Semana em grelha (como o mês, mas só os 7 dias), o mês todo e o dia com horas
+                    right: @json($calBotoes)
                 },
                 nextDayThreshold: '09:00',
                 eventSources: [

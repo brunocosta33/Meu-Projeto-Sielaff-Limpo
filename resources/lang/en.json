@@ -1,4 +1,5 @@
 {
+    "dddd, D [de] MMMM": "dddd, D MMMM",
     ":n lojas:": ":n stores:",
     "Com dia, o pedido fica \"Agendado\"; sem dia, fica \"Pendente\" e agenda-se depois.": "With a day, the request is \"Scheduled\"; without one it stays \"Pending\" and is scheduled later.",
     "Escolha o técnico": "Choose the technician",

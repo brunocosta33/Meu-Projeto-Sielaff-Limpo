@@ -657,7 +657,7 @@
                                                 <td colspan="{{ $colunas }}">
                                                     <i class="fas {{ $dia ? 'fa-calendar-day' : 'fa-calendar-times' }}"></i>
                                                     @if($dia)
-                                                        <b>{{ \Illuminate\Support\Str::ucfirst($dia->isoFormat('dddd, D [de] MMMM')) }}</b>
+                                                        <b>{{ \Illuminate\Support\Str::ucfirst($dia->isoFormat(__('dddd, D [de] MMMM'))) }}</b>
                                                         @if($dia->isToday())<span class="tag">{{ __('Hoje') }}</span>
                                                         @elseif($dia->isTomorrow())<span class="tag">{{ __('Amanhã') }}</span>
                                                         @elseif($dia->isPast())<span class="tag">{{ __('Já passou') }}</span>
