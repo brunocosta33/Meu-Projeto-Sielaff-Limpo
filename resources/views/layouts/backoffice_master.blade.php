@@ -20,7 +20,7 @@
     <!-- Fonts -->
     <link rel="dns-prefetch" href="//fonts.gstatic.com">
     <link href="https://fonts.googleapis.com/css?family=Nunito" rel="stylesheet" type="text/css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-pap9wqgnT2qZ3fZL6rBgykJyyX3Jo5B9k8dM1Ylf5RWv6h2jOXCrB8f0lQ8yHGcqmrMcNz2LxKk1+N6SO/u2DQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    {{-- Ícones: Font Awesome 5.9 já vem no css/app.css (o FA 6 daqui era bloqueado pelo navegador por causa do integrity errado) --}}
 
 
     <link href="{{ asset('css/boostrap-select.min.css') }}" rel="stylesheet">
@@ -75,7 +75,7 @@
         window.translations = @json(__('messages'))
     </script>
 
-    <script src="{{ asset('js/app.js') }}"></script>
+    <script src="{{ asset('js/app.js') }}?v={{ filemtime(public_path('js/app.js')) }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap-select@1.13.9/dist/js/bootstrap-select.min.js"></script>
 
     <script>

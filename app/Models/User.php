@@ -20,6 +20,15 @@ class User extends Authenticatable implements LaratrustUser
 
    
 
+    /** Um só verificador por utilizador e por pedido, que lembra os perfis (ver App\Support\MemoUserChecker). */
+    private ?\App\Support\MemoUserChecker $memoChecker = null;
+
+    protected function laratrustUserChecker(): \Laratrust\Checkers\User\UserChecker
+    {
+        return $this->memoChecker ??= new \App\Support\MemoUserChecker($this);
+    }
+
+
     public function role()
     {
         return $this->belongsToMany(Role::class, 'role_user');

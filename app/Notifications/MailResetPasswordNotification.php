@@ -47,7 +47,7 @@ class MailResetPasswordNotification extends Notification
      */
     public function toMail($notifiable)
     {
-        if($notifiable->lang == 'en'){
+        if($notifiable->lang !== 'pt'){ // inglês para quem não usa português (antes, alemão/espanhol ficavam sem email)
             return (new MailMessage)
             ->subject('Reset Password Email')
             ->from('info@develop2you.com')

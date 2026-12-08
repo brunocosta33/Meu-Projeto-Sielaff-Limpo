@@ -569,7 +569,7 @@
                                     <td colspan="{{ ($canManageStores ?? true) ? 8 : 7 }}">
                                         <div class="stores-empty">
                                             <div class="stores-empty-icon">
-                                                <i class="fa fa-store-slash"></i>
+                                                <i class="fa fa-store-alt"></i>
                                             </div>
                                             <div><i class="fa fa-info-circle"></i> {{ __('Nenhuma loja registada.') }}</div>
                                         </div>

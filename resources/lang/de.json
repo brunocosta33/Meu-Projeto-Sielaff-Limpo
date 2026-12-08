@@ -1,4 +1,13 @@
 {
+  "Manutenções": "Wartungen",
+  "Ninguém está de serviço na Hotline neste dia.": "An diesem Tag hat niemand Hotline-Dienst.",
+  "Pedidos em aberto que ainda não têm dia, pelo técnico que já lhes foi atribuído e com a mesma zona junta. Arraste um para a semana, ou use o lápis para escolher o técnico e o dia.": "Offene Aufträge, die noch keinen Tag haben, nach dem bereits zugewiesenen Techniker und mit derselben Zone zusammen. Ziehen Sie einen in die Woche oder wählen Sie mit dem Stift Techniker und Tag.",
+  "Todas as zonas": "Alle Zonen",
+  "escolha o mês contratado": "vereinbarten Monat wählen",
+  "não é técnico": "kein Techniker",
+  "validadas": "abgehakt",
+  "Manual Técnico / Serviço": "Technisches / Service-Handbuch",
+  "Por definir": "Noch offen",
   "A fotografia não pode ter mais de 15 MB.": "Das Foto darf nicht größer als 15 MB sein.",
   "Ver fotografia": "Foto ansehen",
   "Sem fotografia": "Kein Foto",

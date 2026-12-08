@@ -349,7 +349,7 @@
     <div class="card ck-cartao mb-3">
         <div class="card-body">
             <div class="ck-titulo-cartao">
-                <i class="fa fa-list-check"></i> {{ __('A lista toda') }}
+                <i class="fa fa-tasks"></i> {{ __('A lista toda') }}
                 <span class="conta">{{ $listaToda->count() }}</span>
             </div>
             <p class="ck-sub-cartao">{{ __('Só o Coordenador e o Country Manager mexem aqui. A grelha de cima mostra apenas o que é do dia.') }}</p>

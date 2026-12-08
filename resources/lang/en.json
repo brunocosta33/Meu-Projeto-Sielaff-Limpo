@@ -1,4 +1,13 @@
 {
+    "Manutenções": "Maintenance",
+    "Ninguém está de serviço na Hotline neste dia.": "Nobody is on Hotline duty on this day.",
+    "Pedidos em aberto que ainda não têm dia, pelo técnico que já lhes foi atribuído e com a mesma zona junta. Arraste um para a semana, ou use o lápis para escolher o técnico e o dia.": "Open requests that do not have a day yet, by the technician already assigned and with the same zone together. Drag one onto the week, or use the pencil to choose the technician and the day.",
+    "Todas as zonas": "All zones",
+    "escolha o mês contratado": "choose the contracted month",
+    "não é técnico": "not a technician",
+    "validadas": "checked",
+    "Manual Técnico / Serviço": "Technical / Service Manual",
+    "Por definir": "To be defined",
     "A fotografia não pode ter mais de 15 MB.": "The photo cannot be larger than 15 MB.",
     "Ver fotografia": "View photo",
     "Sem fotografia": "No photo",
