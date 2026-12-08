@@ -482,6 +482,7 @@ Route::group(['middleware' => ['auth', 'restrictTechnicianAccess']], function ()
 
     //Admin
     Route::get('/backoffice/loginactivity', [LoginActivityController::class, 'index'])->name('backoffice.loginactivity.index')->middleware(['hasPermission:view_loginactivity']);
+    Route::post('/backoffice/loginactivity/ip-nome', [LoginActivityController::class, 'nomearIp'])->name('backoffice.loginactivity.ip_nome')->middleware(['hasPermission:view_loginactivity']);
 
     Route::get('/backoffice/users', [UsersController::class, 'index'])->name('backoffice.users.index')->middleware(['hasPermission:view_users']);
     Route::get('/dashboard/users/create', [UsersController::class, 'create'])->name('dashboard.users.create')->middleware(['hasPermission:manage_users']);
