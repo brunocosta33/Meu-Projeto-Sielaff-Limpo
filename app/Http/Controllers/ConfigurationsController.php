@@ -36,14 +36,8 @@ class ConfigurationsController extends Controller
             $configuration_id = $configuration->id;
         }
 
-        DB::table('configurations')->where('id', $configuration_id)->update([
-            'text_about_pt'  => $request->input('text_about_pt'),
-            'text_about_en'  => $request->input('text_about_en'),
-            'text_termos_pt' => $request->input('text_termos_pt'),
-            'text_termos_en' => $request->input('text_termos_en'),
-            'text_rgpd_pt'   => $request->input('text_rgpd_pt'),
-            'text_rgpd_en'   => $request->input('text_rgpd_en')
-        ]);
+        // Nesta página só se mudam o logótipo e o fundo. Os textos (Sobre nós, Termos, RGPD)
+        // deixaram de estar aqui, mas ficam guardados como estavam (o rodapé público usa-os).
 
 
         if ($request->hasFile('imagens')){

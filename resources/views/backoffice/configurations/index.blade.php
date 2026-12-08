@@ -70,30 +70,6 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="form-group">
-                            {!! Form::label('text_about_pt', __('About Us PT')) !!}
-                            {!! Form::textarea('text_about_pt',  $configurations->text_about_pt, ['class' => 'form-control']) !!}
-                        </div>
-                        <div class="form-group">
-                            {!! Form::label('text_about_en', __('About Us EN')) !!}
-                            {!! Form::textarea('text_about_en',  $configurations->text_about_en, ['class' => 'form-control']) !!}
-                        </div>
-                        <div class="form-group">
-                            {!! Form::label('text_termos_pt', __('Texto Termos e Condições PT')) !!}
-                            {!! Form::textarea('text_termos_pt',  $configurations->text_termos_pt, ['class' => 'form-control']) !!}
-                        </div>
-                        <div class="form-group">
-                            {!! Form::label('text_termos_en', __('Texto Termos e Condições EN')) !!}
-                            {!! Form::textarea('text_termos_en',  $configurations->text_termos_en, ['class' => 'form-control']) !!}
-                        </div>
-                        <div class="form-group">
-                        {!! Form::label('text_rgpd_pt', __('Texto Rgpd e Politica de Privacidade PT')) !!}
-                        {!! Form::textarea('text_rgpd_pt',  $configurations->text_rgpd_pt, ['class' => 'form-control']) !!}
-                        </div>
-                        <div class="form-group">
-                            {!! Form::label('text_rgpd_en', __('Texto Rgpd e Politica de Privacidade EN')) !!}
-                            {!! Form::textarea('text_rgpd_en',  $configurations->text_rgpd_en, ['class' => 'form-control']) !!}
-                        </div>                      
                             <div style="display:flex; justify-content: flex-end">
                                 {!! Form::button('<i class="fa fa-save"></i> &nbsp' .__('Save'), array('type' => 'submit', 'class' => 'btn btn-outline-secondary')); !!}
                                 {!! Form::close() !!}
