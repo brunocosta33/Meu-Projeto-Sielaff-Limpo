@@ -12,6 +12,7 @@
         <form method="POST" action="{{ route('backoffice.stock.items.update', $item) }}" enctype="multipart/form-data">
             @csrf
             @method('PUT')
+            @if($voltar ?? null)<input type="hidden" name="voltar" value="{{ $voltar }}">@endif
             @include('backoffice.stock.items.partials.form', ['isEdit' => true])
         </form>
     </div>

@@ -27,17 +27,8 @@ class StockController extends Controller
     {
         $query = Item::query()
             ->withSum('technicianStocks as technician_stock_total', 'quantity')
+            ->pesquisa($request->q)
             ->orderBy('reference');
-
-        if ($request->filled('q')) {
-            $term = trim((string) $request->q);
-
-            $query->where(function ($builder) use ($term) {
-                $builder->where('reference', 'like', '%' . $term . '%')
-                    ->orWhere('name', 'like', '%' . $term . '%')
-                    ->orWhere('description', 'like', '%' . $term . '%');
-            });
-        }
 
         if ($request->filled('is_active')) {
             $query->where('is_active', $request->is_active === '1');
@@ -95,7 +86,7 @@ class StockController extends Controller
     {
         abort_unless($this->canManageWarehouse(), 403);
 
-        return view('backoffice.stock.items.edit', compact('item'));
+        return view('backoffice.stock.items.edit', ['item' => $item, 'voltar' => $this->voltarAoCatalogo(request())]);
     }
 
     public function update(UpsertItemRequest $request, Item $item)
@@ -107,7 +98,7 @@ class StockController extends Controller
 
         flash(__('Peça atualizada com sucesso.'))->success();
 
-        return redirect()->route('backoffice.stock.items.index');
+        return redirect()->to($this->voltarAoCatalogo($request) ?? route('backoffice.stock.items.index'));
     }
 
     /** Apagar um artigo do catálogo. Só enquanto não tiver sido usado em lado nenhum. */
@@ -504,6 +495,7 @@ class StockController extends Controller
             'reference' => trim((string) $request->reference),
             'name' => trim((string) $request->name),
             'description' => filled($request->description) ? trim((string) $request->description) : null,
+            'modelos' => Item::limparModelos($request->input('modelos', [])),
             'warehouse_stock' => (int) ($request->warehouse_stock ?? 0),
             'minimum_stock' => (int) $request->minimum_stock,
             'is_active' => $request->boolean('is_active', true),
@@ -615,6 +607,14 @@ class StockController extends Controller
         }
 
         return auth()->user();
+    }
+
+    /** Se a edição veio do Catálogo de Peças, o endereço para lá voltar (com a mesma pesquisa). */
+    private function voltarAoCatalogo(Request $request): ?string
+    {
+        $voltar = (string) $request->input('voltar', '');
+
+        return str_starts_with($voltar, route('backoffice.parts.index')) ? $voltar : null;
     }
 
     private function canManageWarehouse(): bool

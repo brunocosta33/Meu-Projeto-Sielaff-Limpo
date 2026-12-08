@@ -20,7 +20,7 @@
                 <h4 class="mb-1">{{ $isEdit ? __('Editar peça') : __('Criar peça') }}</h4>
                 <p class="text-muted mb-0">{{ __('Registe apenas o essencial para controlar o armazém e as carrinhas.') }}</p>
             </div>
-            <a href="{{ route('backoffice.stock.items.index') }}" class="btn btn-outline-secondary">
+            <a href="{{ $voltar ?? route('backoffice.stock.items.index') }}" class="btn btn-outline-secondary">
                 <i class="fas fa-arrow-left mr-1"></i>{{ __('Voltar') }}
             </a>
         </div>
@@ -66,6 +66,26 @@
             <textarea name="description" id="description" rows="4" class="form-control @error('description') is-invalid @enderror">{{ old('description', $item->description) }}</textarea>
         </div>
 
+        {{-- Modelos de máquina em que a peça serve: é por aqui que o Catálogo de Peças filtra --}}
+        @php($modelosMarcados = (array) old('modelos', $item->modelos ?? []))
+        <div class="form-group">
+            <label class="d-block">{{ __('Modelos compatíveis') }}</label>
+            <input type="hidden" name="modelos[]" value="">
+            <div class="d-flex flex-wrap st-modelos">
+                <div class="custom-control custom-checkbox">
+                    <input type="checkbox" class="custom-control-input" id="modelo-todos">
+                    <label class="custom-control-label font-weight-bold" for="modelo-todos">{{ __('Todos') }}</label>
+                </div>
+                @foreach(\App\Models\Item::MODELOS as $chave => [$nomeModelo])
+                    <div class="custom-control custom-checkbox">
+                        <input type="checkbox" class="custom-control-input st-modelo" id="modelo-{{ $chave }}" name="modelos[]" value="{{ $chave }}" @checked(in_array($chave, $modelosMarcados, true))>
+                        <label class="custom-control-label" for="modelo-{{ $chave }}">{{ $nomeModelo }}</label>
+                    </div>
+                @endforeach
+            </div>
+            @error('modelos.*')<div class="text-danger small">{{ $message }}</div>@enderror
+        </div>
+
         <div class="form-row">
             <div class="form-group col-md-4">
                 <label for="warehouse_stock">{{ __('Stock em armazém') }}</label>
@@ -99,10 +119,20 @@
     .st-foto-prev { width: 96px; height: 96px; border-radius: 12px; border: 1px dashed #cbd5e1; background: #f8fafc; display: flex;
                     align-items: center; justify-content: center; overflow: hidden; color: #94a3b8; font-size: 1.6rem; }
     .st-foto-prev img { width: 100%; height: 100%; object-fit: cover; }
+    .st-modelos { gap: .5rem 1.5rem; }
 </style>
 @endpush
 @push('scripts')
 <script>
+    // "Todos" marca/desmarca os quatro modelos, e fica marcado quando os quatro estão
+    document.addEventListener('DOMContentLoaded', function () {
+        var todos = document.getElementById('modelo-todos'), modelos = document.querySelectorAll('.st-modelo');
+        if (!todos) return;
+        var atualizar = function () { todos.checked = Array.prototype.every.call(modelos, function (c) { return c.checked; }); };
+        todos.addEventListener('change', function () { modelos.forEach(function (c) { c.checked = todos.checked; }); });
+        modelos.forEach(function (c) { c.addEventListener('change', atualizar); });
+        atualizar();
+    });
     document.addEventListener('DOMContentLoaded', function () {
         var campo = document.getElementById('imagem'), caixa = document.getElementById('st-foto-prev');
         if (!campo || !caixa) return;

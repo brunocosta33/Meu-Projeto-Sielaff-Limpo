@@ -3,7 +3,6 @@
 namespace App\Exports;
 
 use App\Models\Item;
-use Illuminate\Database\Eloquent\Builder;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithStyles;
@@ -21,15 +20,7 @@ class StockItemsExport implements FromCollection, WithHeadings, WithStyles
             ->withSum('technicianStocks as technician_stock_total', 'quantity')
             ->orderBy('reference');
 
-        if (!empty($this->filters['q'])) {
-            $term = trim((string) $this->filters['q']);
-
-            $query->where(function (Builder $builder) use ($term) {
-                $builder->where('reference', 'like', '%' . $term . '%')
-                    ->orWhere('name', 'like', '%' . $term . '%')
-                    ->orWhere('description', 'like', '%' . $term . '%');
-            });
-        }
+        $query->pesquisa($this->filters['q'] ?? null);
 
         if (($this->filters['is_active'] ?? '') !== '') {
             $query->where('is_active', $this->filters['is_active'] === '1');

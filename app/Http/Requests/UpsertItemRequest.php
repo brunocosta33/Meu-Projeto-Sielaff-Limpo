@@ -25,6 +25,8 @@ class UpsertItemRequest extends FormRequest
             ],
             'name' => 'required|string|max:255',
             'description' => 'nullable|string|max:5000',
+            'modelos' => 'nullable|array',
+            'modelos.*' => ['nullable', Rule::in(array_keys(\App\Models\Item::MODELOS))],
             'warehouse_stock' => 'nullable|integer|min:0',
             'minimum_stock' => 'required|integer|min:0',
             'is_active' => 'nullable|boolean',

@@ -34,6 +34,7 @@ use App\Http\Controllers\HotlineChecklistController;
 use App\Http\Controllers\TaskScheduleController;
 use Illuminate\Support\Facades\Artisan;
 use App\Http\Controllers\MachineController;
+use App\Http\Controllers\PartCatalogController;
 use App\Http\Controllers\StockController;
 use App\Http\Controllers\StockImportController;
 use App\Http\Controllers\ToolDeliveryController;
@@ -354,6 +355,12 @@ Route::group(['middleware' => ['auth', 'restrictTechnicianAccess']], function ()
         Route::post('/{id}/proalpha', [ToolDeliveryController::class, 'proalpha'])->name('proalpha');
         Route::delete('/{id}', [ToolDeliveryController::class, 'destroy'])->name('destroy');
     });
+
+    // Catálogo de Peças: consultar código, nome, descrição e fotografia (técnicos incluídos, só leitura)
+    Route::get('/backoffice/pecas', [PartCatalogController::class, 'index'])->name('backoffice.parts.index');
+    Route::post('/backoffice/pecas/modelo', [PartCatalogController::class, 'marcarModelo'])->name('backoffice.parts.modelo');
+    Route::get('/backoffice/pecas/modelos-nas-observacoes', [PartCatalogController::class, 'sugestoes'])->name('backoffice.parts.sugestoes');
+    Route::post('/backoffice/pecas/modelos-nas-observacoes', [PartCatalogController::class, 'aplicarSugestoes'])->name('backoffice.parts.sugestoes.aplicar');
 
     Route::prefix('backoffice/stock')->name('backoffice.stock.')->group(function () {
         Route::redirect('/', '/backoffice/stock/items')->name('index');
