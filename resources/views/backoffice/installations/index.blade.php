@@ -189,12 +189,12 @@
             font-weight: 800;
         }
 
-        .installation-week-band.installation-week-0 { border-left: 5px solid #94a3b8; }
-        .installation-week-band.installation-week-1 { border-left: 5px solid #60a5fa; }
-        .installation-week-band.installation-week-2 { border-left: 5px solid #86efac; }
-        .installation-week-band.installation-week-3 { border-left: 5px solid #fbbf24; }
-        .installation-week-band.installation-week-4 { border-left: 5px solid #f9a8d4; }
-        .installation-week-band.installation-week-5 { border-left: 5px solid #a78bfa; }
+        .installation-week-band.installation-week-0 { border-left: 5px solid #4f46e5; background: #e8e7ff; }
+        .installation-week-band.installation-week-1 { border-left: 5px solid #2563eb; background: #dfeaff; }
+        .installation-week-band.installation-week-2 { border-left: 5px solid #16a34a; background: #dcf7e5; }
+        .installation-week-band.installation-week-3 { border-left: 5px solid #f59e0b; background: #fff1cc; }
+        .installation-week-band.installation-week-4 { border-left: 5px solid #db2777; background: #fde0ee; }
+        .installation-week-band.installation-week-5 { border-left: 5px solid #7c3aed; background: #ede4ff; }
 
         .installation-store-code {
             display: inline-flex;
@@ -221,33 +221,33 @@
         }
 
         .installations-table tbody tr.installation-week-0 td {
-            background: #fbfcfe;
-            border-color: #94a3b8;
+            background: #e8e7ff;
+            border-color: #4f46e5;
         }
 
         .installations-table tbody tr.installation-week-1 td {
-            background: #f6fbff;
-            border-color: #60a5fa;
+            background: #dfeaff;
+            border-color: #2563eb;
         }
 
         .installations-table tbody tr.installation-week-2 td {
-            background: #f8fdf9;
-            border-color: #86efac;
+            background: #dcf7e5;
+            border-color: #16a34a;
         }
 
         .installations-table tbody tr.installation-week-3 td {
-            background: #fffdf5;
-            border-color: #fbbf24;
+            background: #fff1cc;
+            border-color: #f59e0b;
         }
 
         .installations-table tbody tr.installation-week-4 td {
-            background: #fff8fb;
-            border-color: #f9a8d4;
+            background: #fde0ee;
+            border-color: #db2777;
         }
 
         .installations-table tbody tr.installation-week-5 td {
-            background: #fbf9ff;
-            border-color: #a78bfa;
+            background: #ede4ff;
+            border-color: #7c3aed;
         }
 
         .installations-table tbody tr.installation-today-row {
@@ -560,18 +560,24 @@
                                             @endif
                                         </td>
                                         <td data-label="{{ __('Documentos') }}">
-                                            @if($installation->pdfs && count($installation->pdfs) > 0)
+                                            @php($ibnDaLoja = $installation->store?->ibnFiles ?? collect())
+                                            @if(($installation->pdfs && count($installation->pdfs) > 0) || $ibnDaLoja->isNotEmpty())
                                                 <div class="installation-pdf-list">
+                                                    @foreach($ibnDaLoja as $ibn)
+                                                        <a href="{{ route('backoffice.stores.file', $ibn->id) }}" target="_blank" class="badge badge-info" title="{{ __('IBN da loja') }}: {{ $ibn->nome }}">
+                                                            <i class="fa fa-file-pdf mr-1"></i>{{ __('IBN') }}{{ $ibnDaLoja->count() > 1 ? ' ' . $loop->iteration : '' }}
+                                                        </a>
+                                                    @endforeach
                                                     @foreach($installation->pdfs as $pdf)
                                                         <a href="{{ asset('storage/' . $pdf->file_path) }}" target="_blank" class="badge {{ $pdf->isImage() ? 'badge-success' : 'badge-info' }}" title="{{ __('Abrir ficheiro:') }} {{ $pdf->file_name }}">
                                                             <i class="fa {{ $pdf->isImage() ? 'fa-image' : 'fa-file-pdf' }} mr-1"></i>{{ $pdf->isImage() ? __('IMG') : __('PDF') }} {{ strtok($pdf->file_name, ' ') }}
                                                         </a>
                                                     @endforeach
                                                 </div>
-                                            @elseif(($installation->store?->photos ?? collect())->isEmpty() && ($installation->store?->ibnFiles ?? collect())->isEmpty())
+                                            @elseif(($installation->store?->photos ?? collect())->isEmpty())
                                                 <span class="text-muted">—</span>
                                             @endif
-                                            @include('backoffice.installations.partials.ficheiros_loja', ['store' => $installation->store])
+                                            @include('backoffice.installations.partials.ficheiros_loja', ['store' => $installation->store, 'semIbn' => true])
                                         </td>
                                         <td data-label="{{ __('Ações') }}" class="text-right">
                                             <div class="d-flex justify-content-end">

@@ -4,6 +4,9 @@
     $fotosLoja = $store?->photos ?? collect();
     $ibnLoja = $store?->ibnFiles ?? collect();
     $grande = $grande ?? false;
+    if ($semIbn ?? false) {
+        $ibnLoja = collect(); // o IBN aparece junto dos ficheiros da instalação
+    }
 @endphp
 @once
 <style>
@@ -27,7 +30,7 @@
 
 @if($grande)
     @if($fotosLoja->isEmpty() && $ibnLoja->isEmpty())
-        <p class="text-muted mb-0">{{ __('A ficha da loja ainda não tem fotografias nem IBN.') }}</p>
+        <p class="text-muted mb-0">{{ ($semIbn ?? false) ? __('A ficha da loja ainda não tem fotografias.') : __('A ficha da loja ainda não tem fotografias nem IBN.') }}</p>
     @else
         @if($fotosLoja->isNotEmpty())
             <div class="il-galeria mb-3">

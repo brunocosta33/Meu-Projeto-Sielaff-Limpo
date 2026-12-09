@@ -23,8 +23,21 @@
 
                 <div class="mb-4">
                     <h5 class="mb-2">{{ __('Ficheiros Relacionados') }}</h5>
-                    @if($installation->pdfs->count())
+                    @php($ibnDaLoja = $installation->store?->ibnFiles ?? collect())
+                    @if($installation->pdfs->count() || $ibnDaLoja->isNotEmpty())
                         <ul class="list-group">
+                            @foreach($ibnDaLoja as $ibn)
+                                <li class="list-group-item d-flex justify-content-between align-items-center" style="background: #f8f9fa; border-radius: 8px; margin-bottom: 6px;">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="fas fa-file-pdf text-danger fa-lg me-2"></i>
+                                        <span class="fw-semibold">{{ __('IBN') }} — {{ $ibn->nome }}</span>
+                                        <span class="badge badge-light ml-2" title="{{ __('Este ficheiro está na ficha da loja') }}">{{ __('da ficha da loja') }}</span>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <a href="{{ route('backoffice.stores.file', $ibn->id) }}" target="_blank" class="btn btn-sm btn-outline-primary">{{ __('Abrir') }}</a>
+                                    </div>
+                                </li>
+                            @endforeach
                             @foreach($installation->pdfs as $pdf)
                                 <li class="list-group-item d-flex justify-content-between align-items-center" style="background: #f8f9fa; border-radius: 8px; margin-bottom: 6px;">
                                     <div class="d-flex align-items-center gap-2">
@@ -59,7 +72,7 @@
                                 <i class="fa fa-store mr-1"></i>{{ __('Abrir a ficha da loja') }}
                             </a>
                         </div>
-                        @include('backoffice.installations.partials.ficheiros_loja', ['store' => $installation->store, 'grande' => true])
+                        @include('backoffice.installations.partials.ficheiros_loja', ['store' => $installation->store, 'grande' => true, 'semIbn' => true])
                     </div>
                 @endif
 
