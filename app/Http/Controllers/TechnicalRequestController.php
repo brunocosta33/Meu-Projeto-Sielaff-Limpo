@@ -125,6 +125,11 @@ class TechnicalRequestController extends Controller
 
         $this->applyDateFilters($query, $request);
 
+        // Concluídos num dia (cartão "Concluídos Hoje" da dashboard): pela data em que ficaram resolvidos
+        if ($request->filled('concluido_em') && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $request->concluido_em)) {
+            $query->whereDate('data_resolucao', $request->concluido_em);
+        }
+
         // Totais por estado numa única contagem (sem carregar os pedidos e as relações)
         $counts = (clone $query)->reorder()->toBase()
             ->selectRaw('estado, COUNT(*) as total')
@@ -366,6 +371,7 @@ class TechnicalRequestController extends Controller
                 'mes',
                 'data_inicio',
                 'data_fim',
+                'concluido_em',
             ])),
             'pedidos_assistencia.xlsx'
         );

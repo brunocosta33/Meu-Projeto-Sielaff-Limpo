@@ -173,7 +173,8 @@ class DashboardController extends Controller
                 }
             }
         }
-        $totalTarefasAtrasadas = $proximosAgendamentos->where('isOverdue', true)->count();
+        // Tarefas em atraso: as mesmas que "Minhas Tarefas" marca como "Atrasada" (ativa, não concluída e data já passada)
+        $totalTarefasAtrasadas = $user ? \App\Models\TaskSchedule::atrasadasDe($user)->count() : 0;
 
         // Instalações agendadas nos próximos 14 dias e a pré-visita de cada uma. Fica feita com o
         // documento da pré-visita anexado na instalação, ou com o pedido "Pré-Visita" da mesma loja na

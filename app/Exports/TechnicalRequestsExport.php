@@ -177,6 +177,10 @@ class TechnicalRequestsExport implements FromCollection, WithHeadings, WithEvent
             }
         }
 
+        if (!empty($this->filters['concluido_em']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $this->filters['concluido_em'])) {
+            $query->whereDate('data_resolucao', $this->filters['concluido_em']);
+        }
+
         $pedidos = $query->orderByDesc('data_pedido')->orderByDesc('id')->get();
 
         $data = fn ($valor) => $valor ? ExcelDate::PHPToExcel(Carbon::parse($valor)) : null;

@@ -22,8 +22,14 @@
 
                 <button type="submit"
                         name="filtro" value="por_concluir"
-                        class="btn btn-sm btn-outline-dark rounded-pill btn-right {{ $filtroAtual==='por_concluir' ? 'active' : '' }}">
+                        class="btn btn-sm btn-outline-dark rounded-pill {{ $filtroAtual==='por_concluir' ? 'active' : '' }}">
                     {{ __('POR CONCLUIR') }}
+                </button>
+
+                <button type="submit"
+                        name="filtro" value="atrasadas"
+                        class="btn btn-sm btn-outline-danger rounded-pill btn-right {{ $filtroAtual==='atrasadas' ? 'active' : '' }}">
+                    {{ __('ATRASADAS') }}
                 </button>
             </form>
         </div>
@@ -47,7 +53,10 @@
                         $tarefas = collect($taskSchedules)
                             ->filter(fn($t) => $t->activa)
                             ->values();
-                        if ($filtroAtual === 'por_concluir') {
+                        if ($filtroAtual === 'atrasadas') {
+                            $idsAtrasadas = \App\Models\TaskSchedule::atrasadasDe(auth()->user())->pluck('id')->all();
+                            $tarefas = $tarefas->filter(fn($t) => in_array($t->id, $idsAtrasadas, true));
+                        } elseif ($filtroAtual === 'por_concluir') {
                             $tarefas = $tarefas->filter(fn($t) => ($t->pivot->estado ?? 'Pendente') !== 'Concluída');
                         } else {
                             $tarefas = $tarefas->sortByDesc(fn($t) => ($t->pivot->estado ?? 'Pendente') === 'Concluída' ? 1 : 0);

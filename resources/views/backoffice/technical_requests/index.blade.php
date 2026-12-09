@@ -1547,7 +1547,7 @@
 @include('backoffice.technical_requests.partials.so_hoje')
 
 @php
-    $hasFilters = collect(request()->only(['q', 'codigo_loja', 'serial_number', 'estado', 'prioridade', 'zona', 'assigned_technician_id', 'mes', 'data_inicio', 'data_fim']))
+    $hasFilters = collect(request()->only(['q', 'codigo_loja', 'serial_number', 'estado', 'prioridade', 'zona', 'assigned_technician_id', 'mes', 'data_inicio', 'data_fim', 'concluido_em']))
         ->flatten()
         ->filter(function ($value) {
             return $value !== null && $value !== '';
@@ -1577,7 +1577,7 @@
                             <a href="{{ route('backoffice.technical_requests.technicians') }}" class="btn btn-outline-secondary mr-2 px-4">
                                 <i class="fa fa-users"></i> {{ __('Ver Responsáveis') }}
                             </a>
-                            <a href="{{ route('backoffice.technical_requests.export', request()->only(['q', 'codigo_loja', 'serial_number', 'estado', 'prioridade', 'tipo_servico', 'assigned_technician_id', 'mes', 'data_inicio', 'data_fim'])) }}" class="btn btn-outline-primary px-4">
+                            <a href="{{ route('backoffice.technical_requests.export', request()->only(['q', 'codigo_loja', 'serial_number', 'estado', 'prioridade', 'tipo_servico', 'assigned_technician_id', 'mes', 'data_inicio', 'data_fim', 'concluido_em'])) }}" class="btn btn-outline-primary px-4">
                                 <i class="fa fa-file-excel"></i> {{ __('Exportar Excel') }}
                             </a>
                         @endif
@@ -1702,6 +1702,7 @@
                 </div>
 
                 <form method="GET" class="mb-4">
+                    @if(request('concluido_em'))<input type="hidden" name="concluido_em" value="{{ request('concluido_em') }}">@endif
                     <div class="hotline-filter-box {{ !$canManageAll ? 'hotline-filter-box--technician' : '' }}">
                         <div class="row align-items-end">
                             <div class="col-md-6 col-xl-3 mb-3 hotline-mobile-primary-filter">
@@ -1806,6 +1807,9 @@
                         @endif
                         @if(request('data_inicio') || request('data_fim'))
                             <span class="hotline-filter-chip"><i class="fa fa-calendar-alt"></i> {{ request('data_inicio') ?: '...' }} - {{ request('data_fim') ?: '...' }}</span>
+                        @endif
+                        @if(request('concluido_em'))
+                            <span class="hotline-filter-chip"><i class="fa fa-check-circle"></i> {{ __('Concluídos em :data', ['data' => \Carbon\Carbon::parse(request('concluido_em'))->format('d/m/Y')]) }}</span>
                         @endif
                     </div>
                 @endif

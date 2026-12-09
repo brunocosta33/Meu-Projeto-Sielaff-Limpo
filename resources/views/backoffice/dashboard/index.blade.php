@@ -315,7 +315,7 @@
 @endpush
 @include('backoffice.partials.team_calendar', ['taskEvents' => $eventosCalendario, 'vistaInicial' => 'semana'])
     <div class="col-md-6 col-xl-3 mb-3">
-        <a href="{{ route('backoffice.technical_requests.index', ['assigned_technician_id' => 'unassigned']) }}" class="card text-white dashboard-kpi-card dashboard-card-link kpi-assign">
+        <a href="{{ route('backoffice.technical_requests.index', ['assigned_technician_id' => 'unassigned', 'estado' => ['pendente', 'agendado', 'aguarda_peca']]) }}" class="card text-white dashboard-kpi-card dashboard-card-link kpi-assign">
             <div class="card-body">
                 <div class="dashboard-kpi-top">
                     <div>
@@ -387,7 +387,7 @@
         </a>
     </div>
     <div class="col-md-6 col-xl-3 mb-3">
-        <a href="{{ route('backoffice.technical_requests.index', ['estado' => ['concluido'], 'data_inicio' => now()->format('Y-m-d'), 'data_fim' => now()->format('Y-m-d')]) }}" class="card text-white dashboard-kpi-card dashboard-card-link kpi-done">
+        <a href="{{ route('backoffice.technical_requests.index', ['estado' => ['concluido'], 'concluido_em' => now()->format('Y-m-d')]) }}" class="card text-white dashboard-kpi-card dashboard-card-link kpi-done">
             <div class="card-body">
                 <div class="dashboard-kpi-top">
                     <div>
@@ -405,7 +405,7 @@
         </a>
     </div>
     <div class="col-md-6 col-xl-3 mb-3">
-        <a href="{{ route('backoffice.task_schedules.minhas') }}" class="card text-white dashboard-kpi-card dashboard-card-link kpi-overdue">
+        <a href="{{ route('backoffice.task_schedules.minhas', ['filtro' => 'atrasadas']) }}" class="card text-white dashboard-kpi-card dashboard-card-link kpi-overdue">
             <div class="card-body">
                 <div class="dashboard-kpi-top">
                     <div>

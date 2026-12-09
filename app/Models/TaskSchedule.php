@@ -53,6 +53,17 @@ class TaskSchedule extends Model
 
     ];
 
+    /** As tarefas deste utilizador em atraso: ativas, não concluídas por ele e com a data (limite, final ou inicial) já passada. */
+    public static function atrasadasDe(User $user)
+    {
+        return $user->taskSchedules()->get()->filter(function (self $t) {
+            $concluida = mb_strtolower((string) ($t->pivot->estado ?? '')) === mb_strtolower('Concluída');
+            $data = $t->display_date;
+
+            return $t->activa && !$concluida && $data && \Carbon\Carbon::parse($data)->endOfDay()->lt(now());
+        })->values();
+    }
+
     public function getDisplayDateAttribute()
     {
         return $this->data_limite ?: $this->final_date ?: $this->initial_date;
