@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\HrAbsence;
-use App\Models\HrHoliday;
 use App\Models\HrStaff;
 use App\Models\HrTimeEntry;
 use App\Models\HrVacation;
@@ -13,7 +12,7 @@ use Illuminate\Support\Collection;
 
 /**
  * Quem não está disponível em cada dia, para o quadro da Semana dos Técnicos:
- * férias (aprovadas e por aprovar), folgas compensatórias, faltas e feriados — tudo vem do RH.
+ * férias (aprovadas e por aprovar), folgas compensatórias, faltas e feriados (nacionais e da empresa) — tudo vem do RH.
  *
  * paraUtilizadores() devolve ["user_id_AAAA-MM-DD" => [marcas]] e feriados() ["AAAA-MM-DD" => nome].
  * Cada marca: tipo (ferias, ferias_pendente, folga, falta), rotulo, detalhe, diaInteiro.
@@ -84,15 +83,20 @@ class AusenciasDaSemana
         return $marcas;
     }
 
-    /** Feriados entre as duas datas (os recorrentes contam todos os anos): ["AAAA-MM-DD" => nome]. */
+    /**
+     * Feriados entre as duas datas, os mesmos do RH: os nacionais (calculados, com a Páscoa)
+     * e os da empresa registados em Recursos Humanos → Feriados. ["AAAA-MM-DD" => nome]
+     */
     public static function feriados(Carbon $de, Carbon $ate): array
     {
+        $diasUteis = app(WorkingDays::class);
+        $de = $de->toDateString();
+        $ate = $ate->toDateString();
         $feriados = [];
-        foreach (HrHoliday::all() as $h) {
-            foreach (CarbonPeriod::create($de->copy()->startOfDay(), $ate->copy()->startOfDay()) as $dia) {
-                $igual = $h->recorrente ? $h->data->format('m-d') === $dia->format('m-d') : $h->data->isSameDay($dia);
-                if ($igual) {
-                    $feriados[$dia->toDateString()] = $h->nome;
+        foreach (range((int) substr($de, 0, 4), (int) substr($ate, 0, 4)) as $ano) {
+            foreach ($diasUteis->holidays($ano) as $data => $nome) {
+                if ($data >= $de && $data <= $ate) {
+                    $feriados[$data] = $nome;
                 }
             }
         }
