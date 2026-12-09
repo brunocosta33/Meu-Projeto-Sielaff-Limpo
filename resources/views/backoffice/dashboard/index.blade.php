@@ -452,7 +452,7 @@
         <div class="card dashboard-section-card">
             <div class="card-header bg-primary text-white">
                 <strong>{{ __('Serviço dos técnicos hoje') }}</strong>
-                <span class="dashboard-section-subtitle">{{ __('Cliente, loja e avaria de cada pedido marcado para hoje.') }}</span>
+                <span class="dashboard-section-subtitle">{{ __('Cliente e loja de cada pedido marcado para hoje. Passe o rato por cima para ver a avaria.') }}</span>
             </div>
             <div class="sv-grelha">
                 @foreach($servicoHoje as $tec)
@@ -464,13 +464,13 @@
                             @if($tec['pedidos']->count())<span class="sv-n">{{ $tec['pedidos']->count() }}</span>@endif
                         </div>
                         @forelse($tec['pedidos'] as $pedidoHoje)
-                            <a href="{{ route('backoffice.technical_requests.show', $pedidoHoje->id) }}" class="sv-pedido {{ $pedidoHoje->isConcluido() ? 'feito' : '' }}">
+                            <a href="{{ route('backoffice.technical_requests.show', $pedidoHoje->id) }}" class="sv-pedido {{ $pedidoHoje->isConcluido() ? 'feito' : '' }}"
+                               title="{{ __('Avaria') }}: {{ \Illuminate\Support\Str::limit($pedidoHoje->descricao_problema ?: __('Sem descrição'), 200) }}">
                                 <div class="sv-loja">
                                     @include('backoffice.partials.insignia', ['store' => $pedidoHoje->store])
                                     <span>{{ $pedidoHoje->store->codigo_loja ?? '' }} {{ $pedidoHoje->store->nome_loja ?? '—' }}</span>
                                     @if($pedidoHoje->isConcluido())<i class="fas fa-check-circle sv-ok" title="{{ __('Concluído') }}"></i>@endif
                                 </div>
-                                <div class="sv-avaria">{{ \Illuminate\Support\Str::limit($pedidoHoje->descricao_problema ?: __('Sem descrição'), 70) }}</div>
                             </a>
                         @empty
                             <div class="sv-vazio">{{ $tec['ausencia'] ? '' : __('Sem pedidos marcados hoje') }}</div>
