@@ -42,6 +42,15 @@
     .sm-celula.fds { background: #f3f4f6; }
     .sm-celula.hoje { border-color: #9dc2f5; background: #f2f8ff; }
     .sm-celula.alvo { border-color: #0b5ed7; border-style: solid; background: #e7f0ff; }
+    /* Férias, folgas, faltas e feriados (do RH) */
+    .sm-celula.ausente { border-style: solid; border-color: var(--a-cor);
+                         background: repeating-linear-gradient(135deg, var(--a-fundo) 0 10px, #fff 10px 20px); }
+    .sm-ausencia { display: flex; align-items: center; gap: .35rem; margin-bottom: .3rem; padding: .3rem .5rem; border-radius: 8px;
+                   background: var(--a-fundo); color: var(--a-cor); border: 1px solid var(--a-cor); font-size: .78rem; font-weight: 800; line-height: 1.2; }
+    .sm-ausencia.pendente { border-style: dashed; }
+    .sm-ausencia .det { display: block; font-weight: 600; font-size: .7rem; opacity: .85; }
+    .sm-feriado { display: inline-block; margin-top: .15rem; padding: .05rem .45rem; border-radius: 999px; background: #fdecec; color: #c62828;
+                  font-size: .64rem; font-weight: 800; text-transform: none; letter-spacing: 0; }
 
     .sm-pedido { display: block; position: relative; background: #fff; border: 1px solid #e3e9f1;
                  border-left: 4px solid var(--p, #94a3b8); border-radius: 9px; padding: .3rem .45rem;
@@ -130,6 +139,7 @@
                 <div class="sm-cab {{ $dia->isToday() ? 'hoje' : '' }}">
                     {{ $dia->translatedFormat('D') }}
                     <span class="d">{{ $dia->format('d/m') }}</span>
+                    @if(isset($feriados[$dia->toDateString()]))<span class="sm-feriado" title="{{ $feriados[$dia->toDateString()] }}"><i class="fa fa-flag"></i> {{ __('Feriado') }}</span>@endif
                 </div>
             @endforeach
 
@@ -146,8 +156,21 @@
                 </div>
 
                 @foreach($dias as $dia)
-                    <div class="sm-celula {{ $dia->isToday() ? 'hoje' : '' }} {{ $dia->isWeekend() ? 'fds' : '' }}"
+                    @php($marcasDia = $ausencias[$tecnico->id . '_' . $dia->toDateString()] ?? [])
+                    @php($feriadoDia = $feriados[$dia->toDateString()] ?? null)
+                    @php($marcasDia = $feriadoDia ? array_merge($marcasDia, [['tipo' => 'feriado', 'rotulo' => __('Feriado'), 'detalhe' => $feriadoDia, 'diaInteiro' => true]]) : $marcasDia)
+                    @php($ausenteDia = collect($marcasDia)->firstWhere('diaInteiro', true))
+                    @php($estiloAusente = $ausenteDia ? \App\Services\AusenciasDaSemana::ESTILOS[$ausenteDia['tipo']] : null)
+                    <div class="sm-celula {{ $dia->isToday() ? 'hoje' : '' }} {{ $dia->isWeekend() ? 'fds' : '' }} {{ $ausenteDia ? 'ausente' : '' }}"
+                         @if($estiloAusente) style="--a-cor: {{ $estiloAusente['cor'] }}; --a-fundo: {{ $estiloAusente['fundo'] }}" data-ausente="{{ $ausenteDia['rotulo'] }}" @endif
                          data-tec="{{ $tecnico->id }}" data-dia="{{ $dia->toDateString() }}">
+                        @foreach($marcasDia as $marca)
+                            @php($estiloMarca = \App\Services\AusenciasDaSemana::ESTILOS[$marca['tipo']])
+                            <div class="sm-ausencia {{ $marca['tipo'] === 'ferias_pendente' ? 'pendente' : '' }}" style="--a-cor: {{ $estiloMarca['cor'] }}; --a-fundo: {{ $estiloMarca['fundo'] }}" title="{{ $marca['detalhe'] }}">
+                                <i class="fa {{ $estiloMarca['icone'] }}"></i>
+                                <span>{{ $marca['rotulo'] }}<span class="det">{{ $marca['detalhe'] }}</span></span>
+                            </div>
+                        @endforeach
                         @foreach($celulas[$tecnico->id . '_' . $dia->toDateString()] ?? [] as $p)
                             @include('backoffice.technical_requests.partials.week_card', ['p' => $p, 'cores' => $cores])
                         @endforeach
@@ -369,6 +392,7 @@
                 ev.preventDefault();
                 celula.classList.remove('alvo');
                 var id = ev.dataTransfer.getData('text/plain');
+                if (id && celula.dataset.ausente && !confirm(@json(__('Este técnico tem ":motivo" neste dia. Agendar mesmo assim?')).replace(':motivo', celula.dataset.ausente))) return;
                 if (id) enviar(id, celula.dataset.tec, celula.dataset.dia);
             });
         });

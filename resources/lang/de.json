@@ -1,4 +1,8 @@
 {
+  "Férias por aprovar": "Urlaub noch nicht genehmigt",
+  "Férias de :de a :ate": "Urlaub vom :de bis :ate",
+  "Meia folga": "Halber freier Tag",
+  "Este técnico tem \":motivo\" neste dia. Agendar mesmo assim?": "Dieser Techniker hat an diesem Tag \":motivo\". Trotzdem planen?",
   "Documento da pré-visita": "Vorbesuchsdokument",
   "Pré-visita feita em :data.": "Vorbesuch erledigt am :data.",
   "Ao anexar o documento da pré-visita, a pré-visita fica fechada.": "Mit dem Anhängen des Vorbesuchsdokuments ist der Vorbesuch abgeschlossen.",

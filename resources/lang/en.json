@@ -1,4 +1,8 @@
 {
+    "Férias por aprovar": "Holidays pending approval",
+    "Férias de :de a :ate": "Holidays from :de to :ate",
+    "Meia folga": "Half day off",
+    "Este técnico tem \":motivo\" neste dia. Agendar mesmo assim?": "This technician has \":motivo\" on this day. Schedule anyway?",
     "Documento da pré-visita": "Pre-visit document",
     "Pré-visita feita em :data.": "Pre-visit done on :data.",
     "Ao anexar o documento da pré-visita, a pré-visita fica fechada.": "Attaching the pre-visit document closes the pre-visit.",

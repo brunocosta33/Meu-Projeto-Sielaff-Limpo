@@ -1,4 +1,8 @@
 {
+    "Férias por aprovar": "Vacaciones por aprobar",
+    "Férias de :de a :ate": "Vacaciones del :de al :ate",
+    "Meia folga": "Medio día libre",
+    "Este técnico tem \":motivo\" neste dia. Agendar mesmo assim?": "Este técnico tiene \":motivo\" este día. ¿Programar de todos modos?",
     "Documento da pré-visita": "Documento de la visita previa",
     "Pré-visita feita em :data.": "Visita previa hecha el :data.",
     "Ao anexar o documento da pré-visita, a pré-visita fica fechada.": "Al adjuntar el documento de la visita previa, la visita previa queda cerrada.",

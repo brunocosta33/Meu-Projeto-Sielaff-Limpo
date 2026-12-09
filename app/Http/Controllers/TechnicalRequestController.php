@@ -866,7 +866,13 @@ class TechnicalRequestController extends Controller
             ->groupBy(fn (TechnicalRequest $p) => (int) ($p->assigned_technician_id ?? 0))
             ->sortBy(fn ($grupo, $tecnicoId) => $ordemTecnicos[$tecnicoId] ?? 999);
 
+        // Férias, folgas, faltas e feriados (do RH): aparecem no quadrado do técnico nesse dia
+        $ausencias = \App\Services\AusenciasDaSemana::paraUtilizadores($tecnicos->pluck('id'), $inicio, $fim);
+        $feriados = \App\Services\AusenciasDaSemana::feriados($inicio, $fim);
+
         return view('backoffice.technical_requests.week', [
+            'ausencias' => $ausencias,
+            'feriados' => $feriados,
             'inicio' => $inicio,
             'fim' => $fim,
             'dias' => collect(\Carbon\CarbonPeriod::create($inicio, $fim)->toArray()),
