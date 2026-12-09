@@ -3,7 +3,7 @@
     $canManageAll = $canManageAll ?? true;
     $backRoute = request('return_url') ?: route('backoffice.technical_requests.index', request()->only(['page', 'q', 'codigo_loja', 'serial_number', 'estado', 'prioridade', 'assigned_technician_id']));
     $selectedStatus = old('estado', $technicalRequest->estado ?? 'pendente');
-    $selectedStore = old('store_id', $technicalRequest->store_id ?? null);
+    $selectedStore = old('store_id', $technicalRequest->store_id ?? request('store_id'));
     $selectedMachine = old('machine_id', $technicalRequest->machine_id ?? null);
     $selectedTechnician = old('assigned_technician_id', $technicalRequest->assigned_technician_id ?? null);
     $currentMachine = $technicalRequest->machine ?? null;
@@ -186,7 +186,7 @@
                             <select name="tipo_servico" id="tipo_servico" class="form-control @error('tipo_servico') is-invalid @enderror" required>
                                 <option value="">{{ __('-- Selecione --') }}</option>
                                 @foreach($serviceTypes as $value => $label)
-                                    <option value="{{ $value }}" {{ old('tipo_servico', $technicalRequest->tipo_servico ?? '') === $value ? 'selected' : '' }}>
+                                    <option value="{{ $value }}" {{ old('tipo_servico', $technicalRequest->tipo_servico ?? request('tipo_servico', '')) === $value ? 'selected' : '' }}>
                                         {{ __($label) }}
                                     </option>
                                 @endforeach

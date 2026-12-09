@@ -424,6 +424,94 @@
     </div>
 </div>
 
+{{-- Instalações nas próximas semanas: a pré-visita já está feita? (pedido "Pré-Visita" na HotLine) --}}
+@if(($instalacoesBreve ?? collect())->isNotEmpty())
+@php
+    $semPreVisita = $instalacoesBreve->filter(fn ($i) => !$i->preVisita)->count();
+@endphp
+<div class="row mt-4 dashboard-compact">
+    <div class="col-12">
+        <div class="card dashboard-section-card">
+            <div class="card-header bg-warning text-dark d-flex flex-wrap align-items-center justify-content-between" style="gap: .5rem">
+                <div>
+                    <strong><i class="fa fa-tools mr-1"></i>{{ __('Instalações nas próximas :n semanas', ['n' => intdiv($diasAvisoInstalacao, 7)]) }}</strong>
+                    <span class="dashboard-section-subtitle">{{ __('Confirme que a pré-visita está feita antes de cada instalação.') }}</span>
+                </div>
+                @if($semPreVisita)
+                    <span class="badge badge-danger" style="font-size: .85rem">{{ $semPreVisita === 1 ? __('1 sem pré-visita') : __(':n sem pré-visita', ['n' => $semPreVisita]) }}</span>
+                @else
+                    <span class="badge badge-success" style="font-size: .85rem"><i class="fa fa-check mr-1"></i>{{ __('Todas com pré-visita') }}</span>
+                @endif
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th>{{ __('Data') }}</th>
+                                <th>{{ __('Loja') }}</th>
+                                <th>{{ __('Equipa Técnica') }}</th>
+                                <th>{{ __('Pré-Visita') }}</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($instalacoesBreve as $instalacao)
+                                @php
+                                    $diaInstalacao = \Carbon\Carbon::parse($instalacao->scheduled_date);
+                                    $faltamDias = (int) \Carbon\Carbon::today()->diffInDays($diaInstalacao, false);
+                                    $preVisita = $instalacao->preVisita;
+                                    $dataPreVisita = $preVisita ? ($preVisita->estado === 'concluido'
+                                        ? ($preVisita->data_resolucao ?? $preVisita->data_agendamento ?? $preVisita->data_pedido)
+                                        : $preVisita->data_agendamento) : null;
+                                @endphp
+                                <tr>
+                                    <td class="text-nowrap align-middle">
+                                        <strong>{{ $diaInstalacao->format('d/m') }}</strong> {{ ucfirst($diaInstalacao->translatedFormat('D')) }}
+                                        <div class="small {{ $faltamDias <= 3 ? 'text-danger font-weight-bold' : 'text-muted' }}">
+                                            {{ $faltamDias === 0 ? __('Hoje') : ($faltamDias === 1 ? __('Amanhã') : __('daqui a :n dias', ['n' => $faltamDias])) }}
+                                        </div>
+                                    </td>
+                                    <td class="align-middle">
+                                        <strong>{{ $instalacao->store->codigo_loja ?? '' }}</strong> {{ $instalacao->store->nome_loja ?? '—' }}
+                                        @include('backoffice.partials.insignia', ['store' => $instalacao->store])
+                                    </td>
+                                    <td class="align-middle">{{ $instalacao->team->nome ?? '—' }}</td>
+                                    <td class="align-middle text-nowrap">
+                                        @if(!$preVisita)
+                                            <span class="badge badge-danger"><i class="fa fa-exclamation-triangle mr-1"></i>{{ __('Falta pré-visita') }}</span>
+                                        @elseif($preVisita->estado === 'concluido')
+                                            <span class="badge badge-success"><i class="fa fa-check-circle mr-1"></i>{{ __('Pré-visita feita') }}</span>
+                                        @elseif($preVisita->estado === 'agendado')
+                                            <span class="badge badge-primary"><i class="fa fa-calendar-check mr-1"></i>{{ __('Pré-visita marcada') }}</span>
+                                        @else
+                                            <span class="badge badge-warning"><i class="fa fa-clock mr-1"></i>{{ __('Pré-visita por marcar') }}</span>
+                                        @endif
+                                        @if($dataPreVisita)
+                                            <span class="small text-muted ml-1">{{ \Carbon\Carbon::parse($dataPreVisita)->format('d/m') }}</span>
+                                        @endif
+                                    </td>
+                                    <td class="align-middle text-right text-nowrap">
+                                        @if($preVisita)
+                                            <a href="{{ route('backoffice.technical_requests.show', $preVisita->id) }}" class="btn btn-sm btn-outline-secondary">{{ __('Ver pedido') }}</a>
+                                        @else
+                                            <a href="{{ route('backoffice.technical_requests.create', ['store_id' => $instalacao->store_id, 'tipo_servico' => 'pre_visita']) }}" class="btn btn-sm btn-danger">
+                                                <i class="fa fa-plus mr-1"></i>{{ __('Criar pré-visita') }}
+                                            </a>
+                                        @endif
+                                        <a href="{{ route('backoffice.installations.show', $instalacao->id) }}" class="btn btn-sm btn-outline-primary" title="{{ __('Ver instalação') }}"><i class="fa fa-eye"></i></a>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@endif
+
 <div class="row mt-4 dashboard-compact">
     <div class="col-lg-7 mb-4">
             <div class="card dashboard-section-card">

@@ -175,6 +175,28 @@ class DashboardController extends Controller
         }
         $totalTarefasAtrasadas = $proximosAgendamentos->where('isOverdue', true)->count();
 
+        // Instalações agendadas nos próximos 14 dias e a pré-visita de cada uma: um pedido "Pré-Visita"
+        // da mesma loja na HotLine (dos últimos 4 meses, não cancelado). Feita > marcada > por marcar.
+        $diasAvisoInstalacao = 14;
+        $instalacoesBreve = \App\Models\Installation::with(['store', 'team'])
+            ->where('status', 'Agendado')
+            ->where(fn ($q) => $q->where('tipo_servico', 'Instalação')->orWhereNull('tipo_servico'))
+            ->whereBetween('scheduled_date', [Carbon::today()->toDateString(), Carbon::today()->addDays($diasAvisoInstalacao)->toDateString()])
+            ->orderBy('scheduled_date')->orderBy('scheduled_time')
+            ->get();
+        $preVisitas = TechnicalRequest::where('tipo_servico', 'pre_visita')
+            ->where('estado', '!=', 'cancelado')
+            ->whereIn('store_id', $instalacoesBreve->pluck('store_id')->unique())
+            ->whereRaw('COALESCE(data_pedido, created_at) >= ?', [Carbon::today()->subMonths(4)])
+            ->get()
+            ->groupBy('store_id');
+        $ordemPreVisita = ['concluido' => 0, 'agendado' => 1];
+        foreach ($instalacoesBreve as $instalacao) {
+            $instalacao->preVisita = ($preVisitas->get($instalacao->store_id) ?? collect())
+                ->sortBy(fn ($p) => [$ordemPreVisita[$p->estado] ?? 2, -strtotime((string) ($p->data_pedido ?? $p->created_at))])
+                ->first();
+        }
+
     return view('backoffice.dashboard.index', compact(
         'labels',
         'data',
@@ -188,7 +210,9 @@ class DashboardController extends Controller
         'totalAguardaPeca',
         'totalConcluidosHoje',
         'totalConcluidosSemana',
-        'totalTarefasAtrasadas'
+        'totalTarefasAtrasadas',
+        'instalacoesBreve',
+        'diasAvisoInstalacao'
     ));
     }
 
