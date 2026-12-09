@@ -49,6 +49,17 @@ class InstallationController extends Controller
         $summaryQuery = clone $query;
         $summaryInstallations = $summaryQuery->get();
 
+        // Cartões do topo: filtram só a lista (os números dos cartões continuam a contar tudo)
+        $estados = ['agendado' => 'Agendado', 'concluido' => 'Concluído', 'cancelado' => 'Cancelado'];
+        if (isset($estados[request('estado')])) {
+            $query->where('status', $estados[request('estado')]);
+        }
+        if (request('periodo') === 'hoje') {
+            $query->whereDate('scheduled_date', now()->toDateString());
+        } elseif (request('periodo') === '7dias') {
+            $query->whereBetween('scheduled_date', [now()->toDateString(), now()->addDays(7)->toDateString()]);
+        }
+
         $installations = $query->orderBy('scheduled_date', 'desc')->paginate(20)->appends(request()->query());
 
         $summary = [

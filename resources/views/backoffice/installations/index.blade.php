@@ -359,6 +359,15 @@
                 flex-direction: column;
             }
         }
+        /* Cartões do topo com cor (as mesmas do Dashboard); clicar filtra a lista */
+        .installations-stat-cor { display: block; position: relative; overflow: hidden; border: 0; color: #fff; text-decoration: none !important;
+                                  transition: transform .15s, box-shadow .15s; }
+        .installations-stat-cor:hover { transform: translateY(-2px); box-shadow: 0 16px 30px rgba(23, 32, 51, .18); }
+        .installations-stat-cor .installations-stat-label { color: rgba(255, 255, 255, .85); }
+        .installations-stat-cor .installations-stat-value { color: #fff; }
+        .installations-stat-icone { position: absolute; right: 14px; bottom: 12px; font-size: 1.6rem; color: rgba(255, 255, 255, .4); }
+        .installations-stat-cor.ativo { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #172033, 0 14px 28px rgba(23, 32, 51, .2); }
+        .installations-stat-filtro { margin-top: 6px; font-size: .72rem; font-weight: 700; color: rgba(255, 255, 255, .9); }
     </style>
 @endpush
 
@@ -384,43 +393,34 @@
         </div>
     </div>
 
+    {{-- Cartões do topo: com cor e a filtrar a lista ao clicar --}}
+    @php
+        $filtrosCartao = request()->except(['estado', 'periodo', 'page']);
+        $cartaoAtivo = request('estado') ?: request('periodo') ?: 'total';
+        $cartoesTopo = [
+            ['total', __('Total filtrado'), $summary['total'] ?? $installations->total(), 'fa-layer-group', 'linear-gradient(135deg, #0f4c81 0%, #1f76c2 100%)', []],
+            ['hoje', __('Hoje'), $summary['today'] ?? 0, 'fa-bolt', 'linear-gradient(135deg, #a7281d 0%, #dc4c3f 100%)', ['periodo' => 'hoje']],
+            ['7dias', __('Próximos 7 dias'), $summary['next_7_days'] ?? 0, 'fa-calendar-week', 'linear-gradient(135deg, #a56200 0%, #e0a11b 100%)', ['periodo' => '7dias']],
+            ['agendado', __('Agendadas'), $summary['scheduled'] ?? 0, 'fa-calendar-check', 'linear-gradient(135deg, #145da0 0%, #2f89d9 100%)', ['estado' => 'agendado']],
+            ['concluido', __('Concluídas'), $summary['completed'] ?? 0, 'fa-check-circle', 'linear-gradient(135deg, #1f6d3b 0%, #2ea95b 100%)', ['estado' => 'concluido']],
+            ['cancelado', __('Canceladas'), $summary['cancelled'] ?? 0, 'fa-times-circle', 'linear-gradient(135deg, #20242a 0%, #444b55 100%)', ['estado' => 'cancelado']],
+        ];
+    @endphp
     <div class="row mb-4">
-        <div class="col-md-6 col-xl-2 mb-3">
-            <div class="installations-stat">
-                <div class="installations-stat-label">{{ __('Total filtrado') }}</div>
-                <div class="installations-stat-value">{{ $summary['total'] ?? $installations->total() }}</div>
+        @foreach($cartoesTopo as [$chaveCartao, $rotuloCartao, $valorCartao, $iconeCartao, $corCartao, $filtroCartao])
+            <div class="col-md-6 col-xl-2 mb-3">
+                <a href="{{ route('backoffice.installations.index', $filtroCartao + $filtrosCartao) }}"
+                   class="installations-stat installations-stat-cor {{ $cartaoAtivo === $chaveCartao ? 'ativo' : '' }}" style="background: {{ $corCartao }}"
+                   title="{{ __('Mostrar') }}: {{ $rotuloCartao }}">
+                    <i class="fa {{ $iconeCartao }} installations-stat-icone" aria-hidden="true"></i>
+                    <div class="installations-stat-label">{{ $rotuloCartao }}</div>
+                    <div class="installations-stat-value">{{ $valorCartao }}</div>
+                    @if($cartaoAtivo === $chaveCartao && $chaveCartao !== 'total')
+                        <div class="installations-stat-filtro"><i class="fa fa-filter"></i> {{ __('a mostrar') }}</div>
+                    @endif
+                </a>
             </div>
-        </div>
-        <div class="col-md-6 col-xl-2 mb-3">
-            <div class="installations-stat">
-                <div class="installations-stat-label">{{ __('Hoje') }}</div>
-                <div class="installations-stat-value">{{ $summary['today'] ?? 0 }}</div>
-            </div>
-        </div>
-        <div class="col-md-6 col-xl-2 mb-3">
-            <div class="installations-stat">
-                <div class="installations-stat-label">{{ __('Próximos 7 dias') }}</div>
-                <div class="installations-stat-value">{{ $summary['next_7_days'] ?? 0 }}</div>
-            </div>
-        </div>
-        <div class="col-md-6 col-xl-2 mb-3">
-            <div class="installations-stat">
-                <div class="installations-stat-label">{{ __('Agendadas') }}</div>
-                <div class="installations-stat-value">{{ $summary['scheduled'] ?? 0 }}</div>
-            </div>
-        </div>
-        <div class="col-md-6 col-xl-2 mb-3">
-            <div class="installations-stat">
-                <div class="installations-stat-label">{{ __('Concluídas') }}</div>
-                <div class="installations-stat-value">{{ $summary['completed'] ?? 0 }}</div>
-            </div>
-        </div>
-        <div class="col-md-6 col-xl-2 mb-3">
-            <div class="installations-stat">
-                <div class="installations-stat-label">{{ __('Canceladas') }}</div>
-                <div class="installations-stat-value">{{ $summary['cancelled'] ?? 0 }}</div>
-            </div>
-        </div>
+        @endforeach
     </div>
 
     <div class="row">
@@ -438,6 +438,8 @@
 
                     <form method="GET" action="{{ route('backoffice.installations.index') }}" class="installations-filter mb-4">
                         @if(request('cliente'))<input type="hidden" name="cliente" value="{{ request('cliente') }}">@endif
+                        @if(request('estado'))<input type="hidden" name="estado" value="{{ request('estado') }}">@endif
+                        @if(request('periodo'))<input type="hidden" name="periodo" value="{{ request('periodo') }}">@endif
                         <div class="form-row align-items-end">
                             <div class="col-md-3 mb-3">
                                 <label>{{ __('Código da Loja') }}</label>
