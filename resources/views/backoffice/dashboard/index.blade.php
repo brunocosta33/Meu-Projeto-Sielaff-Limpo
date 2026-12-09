@@ -424,6 +424,65 @@
     </div>
 </div>
 
+{{-- Serviço dos técnicos hoje: por técnico, cliente, loja e avaria --}}
+@if(($servicoHoje ?? collect())->isNotEmpty())
+<style>
+    .sv-grelha { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .75rem; padding: .9rem; }
+    .sv-tec { border: 1px solid #e3e9f1; border-top: 4px solid var(--c); border-radius: 12px; background: #fff; overflow: hidden; }
+    .sv-tec-cab { display: flex; align-items: center; gap: .5rem; padding: .55rem .75rem; background: #f7f9fc; border-bottom: 1px solid #eef2f7; }
+    .sv-bola { flex: 0 0 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #fff; font-size: .68rem; font-weight: 800; }
+    .sv-nome { font-weight: 800; color: #132238; flex: 1; }
+    .sv-n { font-size: .75rem; font-weight: 700; color: #64748b; }
+    .sv-aus { font-size: .7rem; font-weight: 800; padding: .1rem .5rem; border-radius: 999px; background: #fff4cc; color: #8a5a00; border: 1px solid #f0c36d; }
+    .sv-pedido { display: block; padding: .5rem .75rem; border-bottom: 1px solid #f1f4f8; text-decoration: none !important; color: inherit; }
+    .sv-pedido:last-child { border-bottom: 0; }
+    .sv-pedido:hover { background: #f7faff; }
+    .sv-loja { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; font-weight: 700; color: #132238; font-size: .86rem; }
+    .sv-avaria { color: #475569; font-size: .8rem; margin-top: 2px; }
+    /* Concluído: a verde */
+    .sv-pedido.feito { background: #e8f6ee; border-left: 4px solid #198754; }
+    .sv-pedido.feito:hover { background: #dcf1e5; }
+    .sv-pedido.feito .sv-loja { color: #146c43; }
+    .sv-pedido.feito .sv-avaria { color: #2f7a52; }
+    .sv-ok { color: #198754; margin-left: auto; }
+    .sv-vazio { padding: .7rem .75rem; color: #94a3b8; font-size: .82rem; }
+</style>
+<div class="row mt-2 mb-4">
+    <div class="col-12">
+        <div class="card dashboard-section-card">
+            <div class="card-header bg-primary text-white">
+                <strong>{{ __('Serviço dos técnicos hoje') }}</strong>
+                <span class="dashboard-section-subtitle">{{ __('Cliente, loja e avaria de cada pedido marcado para hoje.') }}</span>
+            </div>
+            <div class="sv-grelha">
+                @foreach($servicoHoje as $tec)
+                    <div class="sv-tec" style="--c: {{ $tec['cor'] }}">
+                        <div class="sv-tec-cab">
+                            <span class="sv-bola">{{ $tec['iniciais'] }}</span>
+                            <span class="sv-nome">{{ $tec['nome'] }}</span>
+                            @if($tec['ausencia'])<span class="sv-aus">{{ $tec['ausencia'] }}</span>@endif
+                            @if($tec['pedidos']->count())<span class="sv-n">{{ $tec['pedidos']->count() }}</span>@endif
+                        </div>
+                        @forelse($tec['pedidos'] as $pedidoHoje)
+                            <a href="{{ route('backoffice.technical_requests.show', $pedidoHoje->id) }}" class="sv-pedido {{ $pedidoHoje->isConcluido() ? 'feito' : '' }}">
+                                <div class="sv-loja">
+                                    @include('backoffice.partials.insignia', ['store' => $pedidoHoje->store])
+                                    <span>{{ $pedidoHoje->store->codigo_loja ?? '' }} {{ $pedidoHoje->store->nome_loja ?? '—' }}</span>
+                                    @if($pedidoHoje->isConcluido())<i class="fas fa-check-circle sv-ok" title="{{ __('Concluído') }}"></i>@endif
+                                </div>
+                                <div class="sv-avaria">{{ \Illuminate\Support\Str::limit($pedidoHoje->descricao_problema ?: __('Sem descrição'), 70) }}</div>
+                            </a>
+                        @empty
+                            <div class="sv-vazio">{{ $tec['ausencia'] ? '' : __('Sem pedidos marcados hoje') }}</div>
+                        @endforelse
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+</div>
+@endif
+
 {{-- Instalações nas próximas semanas: a pré-visita já está feita? (documento anexado na instalação ou pedido "Pré-Visita" na HotLine) --}}
 @if(($instalacoesBreve ?? collect())->isNotEmpty())
 @php

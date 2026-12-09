@@ -210,6 +210,26 @@ class DashboardController extends Controller
             }
         }
 
+        // Serviço dos técnicos hoje: por técnico, os pedidos do dia (cliente, loja e avaria) e se está ausente
+        $tecnicosHoje = User::whereHas('role', fn ($q) => $q->where('name', 'user'))
+            ->whereNull('deleted_at')->where('is_active', true)->orderBy('name')->get(['id', 'name']);
+        $pedidosHoje = TechnicalRequest::with('store')
+            ->doQuadroEntre(Carbon::today()->startOfDay(), Carbon::today()->endOfDay())
+            ->whereIn('assigned_technician_id', $tecnicosHoje->pluck('id'))
+            ->where('estado', '!=', 'cancelado')
+            ->orderBy('data_agendamento')
+            ->get()
+            ->groupBy('assigned_technician_id');
+        $ausentesHoje = \App\Services\AusenciasDaSemana::paraUtilizadores($tecnicosHoje->pluck('id'), Carbon::today(), Carbon::today());
+        $feriadoHoje = \App\Services\AusenciasDaSemana::feriados(Carbon::today(), Carbon::today())[Carbon::today()->toDateString()] ?? null;
+        $servicoHoje = $tecnicosHoje->values()->map(fn ($t, $i) => [
+            'nome' => $t->name,
+            'iniciais' => \App\Services\HotlineChecklist::iniciais($t->name),
+            'cor' => \App\Services\HotlineRotation::PIQUETE_COLORS[$i % count(\App\Services\HotlineRotation::PIQUETE_COLORS)],
+            'ausencia' => collect($ausentesHoje[$t->id . '_' . Carbon::today()->toDateString()] ?? [])->pluck('rotulo')->first() ?? $feriadoHoje,
+            'pedidos' => $pedidosHoje->get($t->id, collect()),
+        ]);
+
     return view('backoffice.dashboard.index', compact(
         'labels',
         'data',
@@ -225,7 +245,8 @@ class DashboardController extends Controller
         'totalConcluidosSemana',
         'totalTarefasAtrasadas',
         'instalacoesBreve',
-        'diasAvisoInstalacao'
+        'diasAvisoInstalacao',
+        'servicoHoje'
     ));
     }
 
