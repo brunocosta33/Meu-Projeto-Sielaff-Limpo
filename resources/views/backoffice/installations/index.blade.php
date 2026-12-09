@@ -568,9 +568,10 @@
                                                         </a>
                                                     @endforeach
                                                 </div>
-                                            @else
+                                            @elseif(($installation->store?->photos ?? collect())->isEmpty() && ($installation->store?->ibnFiles ?? collect())->isEmpty())
                                                 <span class="text-muted">—</span>
                                             @endif
+                                            @include('backoffice.installations.partials.ficheiros_loja', ['store' => $installation->store])
                                         </td>
                                         <td data-label="{{ __('Ações') }}" class="text-right">
                                             <div class="d-flex justify-content-end">

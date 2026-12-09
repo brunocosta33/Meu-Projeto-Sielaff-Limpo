@@ -51,6 +51,18 @@
                     @endif
                 </div>
 
+                @if($installation->store)
+                    <div class="mb-4">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+                            <h5 class="mb-0">{{ __('Da ficha da loja') }}</h5>
+                            <a href="{{ route('backoffice.stores.edit', $installation->store->id) }}" class="btn btn-sm btn-outline-secondary">
+                                <i class="fa fa-store mr-1"></i>{{ __('Abrir a ficha da loja') }}
+                            </a>
+                        </div>
+                        @include('backoffice.installations.partials.ficheiros_loja', ['store' => $installation->store, 'grande' => true])
+                    </div>
+                @endif
+
                 <div class="d-flex gap-2">
                     <a href="{{ route('backoffice.installations.index', ['page' => request('page')]) }}" class="btn btn-secondary">
                         ← {{ __('Voltar para a lista') }}

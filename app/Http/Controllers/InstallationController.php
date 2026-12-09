@@ -14,7 +14,7 @@ class InstallationController extends Controller
 {   
     public function index()
     {
-        $query = Installation::with(['store', 'team', 'pdfs']);
+        $query = Installation::with(['store.photos', 'store.ibnFiles', 'team', 'pdfs']);
 
         // Filtro por código da loja
         if (request('codigo_loja')) {
@@ -113,6 +113,8 @@ class InstallationController extends Controller
 
     public function show(Installation $installation)
     {
+        $installation->load(['store.photos', 'store.ibnFiles', 'team', 'pdfs']);
+
         return view('backoffice.installations.show', compact('installation'));
     }
 
