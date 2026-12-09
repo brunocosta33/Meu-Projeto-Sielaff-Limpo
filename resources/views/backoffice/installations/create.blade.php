@@ -69,6 +69,13 @@
                     <small class="form-text text-muted">{{ __('Pode selecionar vários PDFs ou imagens.') }}</small>
                 </div>
 
+                {{-- Documento da pré-visita: ao anexá-lo, a pré-visita fica fechada --}}
+                <div class="form-group" id="pre-visita">
+                    <label><i class="fa fa-clipboard-check text-success mr-1"></i>{{ __('Documento da pré-visita') }}</label>
+                    <input type="file" name="pre_visita[]" class="form-control" accept="application/pdf,image/*" multiple>
+                    <small class="form-text text-muted">{{ __('Ao anexar o documento da pré-visita, a pré-visita fica fechada.') }}</small>
+                </div>
+
                 <input type="hidden" name="page" value="{{ request('page') }}">
 
                 <button type="submit" class="btn btn-primary">{{ __('Guardar') }}</button>

@@ -47,6 +47,7 @@
                                             <i class="fas fa-file-pdf text-danger fa-lg me-2"></i>
                                         @endif
                                         <span class="fw-semibold">{{ $pdf->file_name }}</span>
+                                        @if($pdf->isPreVisita())<span class="badge badge-success ml-2"><i class="fa fa-clipboard-check mr-1"></i>{{ __('Pré-visita') }}</span>@endif
                                     </div>
                                     <div class="d-flex gap-2">
                                         <a href="{{ asset('storage/' . $pdf->file_path) }}" target="_blank" class="btn btn-sm btn-outline-primary">{{ __('Abrir') }}</a>

@@ -81,6 +81,19 @@
                     <small class="form-text text-muted">{{ __('Pode selecionar vários PDFs ou imagens.') }}</small>
                 </div>
 
+                {{-- Documento da pré-visita: ao anexá-lo, a pré-visita fica fechada --}}
+                <div class="form-group mt-3" id="pre-visita">
+                    <label><i class="fa fa-clipboard-check text-success mr-1"></i>{{ __('Documento da pré-visita') }}</label>
+                    @php($docsPreVisita = $installation->pdfs->filter->isPreVisita())
+                    @if($docsPreVisita->isNotEmpty())
+                        <div class="alert alert-success py-2 mb-2">
+                            <i class="fa fa-check-circle mr-1"></i>{{ __('Pré-visita feita em :data.', ['data' => $docsPreVisita->min('created_at')?->format('d/m/Y')]) }}
+                        </div>
+                    @endif
+                    <input type="file" name="pre_visita[]" class="form-control" accept="application/pdf,image/*" multiple>
+                    <small class="form-text text-muted">{{ __('Ao anexar o documento da pré-visita, a pré-visita fica fechada.') }}</small>
+                </div>
+
                 <input type="hidden" name="page" value="{{ request('page') }}">
                 <button type="submit" class="btn btn-primary">{{ __('Atualizar') }}</button>
                 <a href="{{ route('backoffice.installations.index', ['page' => request('page')]) }}" class="btn btn-secondary">{{ __('Cancelar') }}</a>
@@ -116,6 +129,7 @@
                                             <i class="fas fa-file-pdf text-danger fa-lg me-2"></i>
                                         @endif
                                         <span class="fw-semibold">{{ $pdf->file_name }}</span>
+                                        @if($pdf->isPreVisita())<span class="badge badge-success ml-2"><i class="fa fa-clipboard-check mr-1"></i>{{ __('Pré-visita') }}</span>@endif
                                     </div>
                                     <div class="d-flex gap-2">
                                         <a href="{{ asset('storage/' . $pdf->file_path) }}" target="_blank" class="btn btn-sm btn-outline-primary">{{ __('Abrir') }}</a>

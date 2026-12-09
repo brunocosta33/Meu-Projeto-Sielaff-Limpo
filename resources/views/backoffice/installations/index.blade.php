@@ -565,9 +565,15 @@
                                             @if($installation->pdfs && count($installation->pdfs) > 0)
                                                 <div class="installation-pdf-list">
                                                     @foreach($installation->pdfs as $pdf)
+                                                        @if($pdf->isPreVisita())
+                                                            <a href="{{ asset('storage/' . $pdf->file_path) }}" target="_blank" class="badge" style="background: #0f766e; color: #fff" title="{{ __('Documento da pré-visita') }}: {{ $pdf->file_name }}">
+                                                                <i class="fa fa-clipboard-check mr-1"></i>{{ __('Pré-visita') }}
+                                                            </a>
+                                                        @else
                                                         <a href="{{ asset('storage/' . $pdf->file_path) }}" target="_blank" class="badge {{ $pdf->isImage() ? 'badge-success' : 'badge-info' }}" title="{{ __('Abrir ficheiro:') }} {{ $pdf->file_name }}">
                                                             <i class="fa {{ $pdf->isImage() ? 'fa-image' : 'fa-file-pdf' }} mr-1"></i>{{ $pdf->isImage() ? __('IMG') : __('PDF') }} {{ strtok($pdf->file_name, ' ') }}
                                                         </a>
+                                                        @endif
                                                     @endforeach
                                                 </div>
                                             @elseif(($installation->store?->photos ?? collect())->isEmpty() && ($installation->store?->ibnFiles ?? collect())->isEmpty())

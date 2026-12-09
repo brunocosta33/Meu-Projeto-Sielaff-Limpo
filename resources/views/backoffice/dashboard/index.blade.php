@@ -424,10 +424,10 @@
     </div>
 </div>
 
-{{-- Instalações nas próximas semanas: a pré-visita já está feita? (pedido "Pré-Visita" na HotLine) --}}
+{{-- Instalações nas próximas semanas: a pré-visita já está feita? (documento anexado na instalação ou pedido "Pré-Visita" na HotLine) --}}
 @if(($instalacoesBreve ?? collect())->isNotEmpty())
 @php
-    $semPreVisita = $instalacoesBreve->filter(fn ($i) => !$i->preVisita)->count();
+    $semPreVisita = $instalacoesBreve->filter(fn ($i) => $i->preVisitaInfo['estado'] === 'falta')->count();
 @endphp
 <div class="row mt-4 dashboard-compact">
     <div class="col-12">
@@ -460,10 +460,7 @@
                                 @php
                                     $diaInstalacao = \Carbon\Carbon::parse($instalacao->scheduled_date);
                                     $faltamDias = (int) \Carbon\Carbon::today()->diffInDays($diaInstalacao, false);
-                                    $preVisita = $instalacao->preVisita;
-                                    $dataPreVisita = $preVisita ? ($preVisita->estado === 'concluido'
-                                        ? ($preVisita->data_resolucao ?? $preVisita->data_agendamento ?? $preVisita->data_pedido)
-                                        : $preVisita->data_agendamento) : null;
+                                    $pv = $instalacao->preVisitaInfo;
                                 @endphp
                                 <tr>
                                     <td class="text-nowrap align-middle">
@@ -478,25 +475,33 @@
                                     </td>
                                     <td class="align-middle">{{ $instalacao->team->nome ?? '—' }}</td>
                                     <td class="align-middle text-nowrap">
-                                        @if(!$preVisita)
-                                            <span class="badge badge-danger"><i class="fa fa-exclamation-triangle mr-1"></i>{{ __('Falta pré-visita') }}</span>
-                                        @elseif($preVisita->estado === 'concluido')
+                                        @if($pv['estado'] === 'feita')
                                             <span class="badge badge-success"><i class="fa fa-check-circle mr-1"></i>{{ __('Pré-visita feita') }}</span>
-                                        @elseif($preVisita->estado === 'agendado')
+                                        @elseif($pv['estado'] === 'marcada')
                                             <span class="badge badge-primary"><i class="fa fa-calendar-check mr-1"></i>{{ __('Pré-visita marcada') }}</span>
-                                        @else
+                                        @elseif($pv['estado'] === 'por_marcar')
                                             <span class="badge badge-warning"><i class="fa fa-clock mr-1"></i>{{ __('Pré-visita por marcar') }}</span>
+                                        @else
+                                            <span class="badge badge-danger"><i class="fa fa-exclamation-triangle mr-1"></i>{{ __('Falta pré-visita') }}</span>
                                         @endif
-                                        @if($dataPreVisita)
-                                            <span class="small text-muted ml-1">{{ \Carbon\Carbon::parse($dataPreVisita)->format('d/m') }}</span>
+                                        @if($pv['data'])
+                                            <span class="small text-muted ml-1">{{ \Carbon\Carbon::parse($pv['data'])->format('d/m') }}</span>
+                                        @endif
+                                        @if($pv['origem'])
+                                            <div class="small text-muted">{{ $pv['origem'] === 'documento' ? __('Documento anexado') : __('Pedido na HotLine') }}</div>
                                         @endif
                                     </td>
                                     <td class="align-middle text-right text-nowrap">
-                                        @if($preVisita)
-                                            <a href="{{ route('backoffice.technical_requests.show', $preVisita->id) }}" class="btn btn-sm btn-outline-secondary">{{ __('Ver pedido') }}</a>
+                                        @if($pv['origem'] === 'documento')
+                                            <a href="{{ $pv['link'] }}" target="_blank" class="btn btn-sm btn-outline-success"><i class="fa fa-file mr-1"></i>{{ __('Ver documento') }}</a>
+                                        @elseif($pv['origem'] === 'hotline')
+                                            <a href="{{ $pv['link'] }}" class="btn btn-sm btn-outline-secondary">{{ __('Ver pedido') }}</a>
                                         @else
-                                            <a href="{{ route('backoffice.technical_requests.create', ['store_id' => $instalacao->store_id, 'tipo_servico' => 'pre_visita']) }}" class="btn btn-sm btn-danger">
-                                                <i class="fa fa-plus mr-1"></i>{{ __('Criar pré-visita') }}
+                                            <a href="{{ route('backoffice.installations.edit', $instalacao->id) }}#pre-visita" class="btn btn-sm btn-success" title="{{ __('Anexar o documento da pré-visita na instalação') }}">
+                                                <i class="fa fa-paperclip mr-1"></i>{{ __('Anexar documento') }}
+                                            </a>
+                                            <a href="{{ route('backoffice.technical_requests.create', ['store_id' => $instalacao->store_id, 'tipo_servico' => 'pre_visita']) }}" class="btn btn-sm btn-outline-danger" title="{{ __('Criar um pedido de pré-visita na HotLine (para um técnico)') }}">
+                                                <i class="fa fa-plus mr-1"></i>{{ __('Pedido HotLine') }}
                                             </a>
                                         @endif
                                         <a href="{{ route('backoffice.installations.show', $instalacao->id) }}" class="btn btn-sm btn-outline-primary" title="{{ __('Ver instalação') }}"><i class="fa fa-eye"></i></a>

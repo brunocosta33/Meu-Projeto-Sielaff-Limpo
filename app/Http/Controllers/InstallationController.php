@@ -147,29 +147,30 @@ class InstallationController extends Controller
 
     private function storeFiles(Request $request, Installation $installation): void
     {
-        if (!$request->hasFile('pdfs')) {
-            return;
+        // "pdfs" = ficheiros relacionados; "pre_visita" = documento da pré-visita (fecha a pré-visita)
+        foreach (['pdfs' => null, 'pre_visita' => \App\Models\InstallationPdf::TIPO_PRE_VISITA] as $campo => $tipo) {
+            foreach ((array) $request->file($campo, []) as $file) {
+                $path = $file->store('installations_files', 'public');
+
+                \App\Models\InstallationPdf::create([
+                    'installation_id' => $installation->id,
+                    'file_path' => $path,
+                    'file_name' => $file->getClientOriginalName(),
+                    'tipo' => $tipo,
+                ]);
+            }
         }
 
-        foreach ($request->file('pdfs') as $file) {
-            $path = $file->store('installations_files', 'public');
-
-            \App\Models\InstallationPdf::create([
-                'installation_id' => $installation->id,
-                'file_path' => $path,
-                'file_name' => $file->getClientOriginalName(),
-            ]);
+        if ($request->hasFile('pre_visita')) {
+            flash(__('Pré-visita fechada: o documento ficou anexado.'))->success();
         }
     }
 
     private function validateFiles(Request $request): void
     {
-        if (!$request->hasFile('pdfs')) {
-            return;
-        }
-
         $request->validate([
             'pdfs.*' => 'file|mimes:pdf,jpg,jpeg,png,gif,webp|max:10240',
+            'pre_visita.*' => 'file|mimes:pdf,jpg,jpeg,png,gif,webp|max:10240',
         ]);
     }
 

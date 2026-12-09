@@ -175,10 +175,11 @@ class DashboardController extends Controller
         }
         $totalTarefasAtrasadas = $proximosAgendamentos->where('isOverdue', true)->count();
 
-        // Instalações agendadas nos próximos 14 dias e a pré-visita de cada uma: um pedido "Pré-Visita"
-        // da mesma loja na HotLine (dos últimos 4 meses, não cancelado). Feita > marcada > por marcar.
+        // Instalações agendadas nos próximos 14 dias e a pré-visita de cada uma. Fica feita com o
+        // documento da pré-visita anexado na instalação, ou com o pedido "Pré-Visita" da mesma loja na
+        // HotLine (dos últimos 4 meses, não cancelado): concluído = feita, agendado = marcada, resto = por marcar.
         $diasAvisoInstalacao = 14;
-        $instalacoesBreve = \App\Models\Installation::with(['store', 'team'])
+        $instalacoesBreve = \App\Models\Installation::with(['store', 'team', 'preVisitaPdfs'])
             ->where('status', 'Agendado')
             ->where(fn ($q) => $q->where('tipo_servico', 'Instalação')->orWhereNull('tipo_servico'))
             ->whereBetween('scheduled_date', [Carbon::today()->toDateString(), Carbon::today()->addDays($diasAvisoInstalacao)->toDateString()])
@@ -192,9 +193,20 @@ class DashboardController extends Controller
             ->groupBy('store_id');
         $ordemPreVisita = ['concluido' => 0, 'agendado' => 1];
         foreach ($instalacoesBreve as $instalacao) {
-            $instalacao->preVisita = ($preVisitas->get($instalacao->store_id) ?? collect())
+            $documento = $instalacao->preVisitaPdfs->sortBy('created_at')->first();
+            $pedido = ($preVisitas->get($instalacao->store_id) ?? collect())
                 ->sortBy(fn ($p) => [$ordemPreVisita[$p->estado] ?? 2, -strtotime((string) ($p->data_pedido ?? $p->created_at))])
                 ->first();
+
+            if ($documento) {
+                $instalacao->preVisitaInfo = ['estado' => 'feita', 'data' => $documento->created_at, 'link' => asset('storage/' . $documento->file_path), 'origem' => 'documento'];
+            } elseif ($pedido) {
+                $estado = match ($pedido->estado) { 'concluido' => 'feita', 'agendado' => 'marcada', default => 'por_marcar' };
+                $data = $estado === 'feita' ? ($pedido->data_resolucao ?? $pedido->data_agendamento ?? $pedido->data_pedido) : ($estado === 'marcada' ? $pedido->data_agendamento : null);
+                $instalacao->preVisitaInfo = ['estado' => $estado, 'data' => $data, 'link' => route('backoffice.technical_requests.show', $pedido->id), 'origem' => 'hotline'];
+            } else {
+                $instalacao->preVisitaInfo = ['estado' => 'falta', 'data' => null, 'link' => null, 'origem' => null];
+            }
         }
 
     return view('backoffice.dashboard.index', compact(

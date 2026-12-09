@@ -9,7 +9,16 @@ class InstallationPdf extends Model
         'installation_id',
         'file_path',
         'file_name',
+        'tipo',
     ];
+
+    public const TIPO_PRE_VISITA = 'pre_visita';
+
+    /** O documento da pré-visita (anexá-lo fecha a pré-visita). */
+    public function isPreVisita(): bool
+    {
+        return $this->tipo === self::TIPO_PRE_VISITA;
+    }
 
     public function installation()
     {
