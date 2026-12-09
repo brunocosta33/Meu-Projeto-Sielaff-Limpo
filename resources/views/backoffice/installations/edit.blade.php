@@ -91,8 +91,22 @@
                 {{-- FICHEIROS ASSOCIADOS --}}
                 <div class="form-group mt-4">
                     <label class="mb-2">{{ __('Ficheiros já associados') }}</label>
-                    @if($installation->pdfs->count())
+                    @php($ibnDaLoja = $installation->store?->ibnFiles ?? collect())
+                    @if($installation->pdfs->count() || $ibnDaLoja->isNotEmpty())
                         <ul class="list-group">
+                            {{-- IBN da loja: abre-se daqui; apaga-se na ficha da loja --}}
+                            @foreach($ibnDaLoja as $ibn)
+                                <li class="list-group-item d-flex justify-content-between align-items-center" style="background: #f8f9fa; border-radius: 8px; margin-bottom: 6px;">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="fas fa-file-pdf text-danger fa-lg me-2"></i>
+                                        <span class="fw-semibold">{{ $ibn->nome }}</span>
+                                        <span class="badge badge-danger ml-2" title="{{ __('Este ficheiro está na ficha da loja') }}">{{ __('IBN') }}</span>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <a href="{{ route('backoffice.stores.file', $ibn->id) }}" target="_blank" class="btn btn-sm btn-outline-primary">{{ __('Abrir') }}</a>
+                                    </div>
+                                </li>
+                            @endforeach
                             @foreach($installation->pdfs as $pdf)
                                 <li class="list-group-item d-flex justify-content-between align-items-center" style="background: #f8f9fa; border-radius: 8px; margin-bottom: 6px;">
                                     <div class="d-flex align-items-center gap-2">
