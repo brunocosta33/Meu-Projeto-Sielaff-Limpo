@@ -560,24 +560,19 @@
                                             @endif
                                         </td>
                                         <td data-label="{{ __('Documentos') }}">
-                                            @php($ibnDaLoja = $installation->store?->ibnFiles ?? collect())
-                                            @if(($installation->pdfs && count($installation->pdfs) > 0) || $ibnDaLoja->isNotEmpty())
+                                            @if($installation->pdfs && count($installation->pdfs) > 0)
                                                 <div class="installation-pdf-list">
-                                                    @foreach($ibnDaLoja as $ibn)
-                                                        <a href="{{ route('backoffice.stores.file', $ibn->id) }}" target="_blank" class="badge badge-info" title="{{ __('IBN da loja') }}: {{ $ibn->nome }}">
-                                                            <i class="fa fa-file-pdf mr-1"></i>{{ __('IBN') }}{{ $ibnDaLoja->count() > 1 ? ' ' . $loop->iteration : '' }}
-                                                        </a>
-                                                    @endforeach
                                                     @foreach($installation->pdfs as $pdf)
                                                         <a href="{{ asset('storage/' . $pdf->file_path) }}" target="_blank" class="badge {{ $pdf->isImage() ? 'badge-success' : 'badge-info' }}" title="{{ __('Abrir ficheiro:') }} {{ $pdf->file_name }}">
                                                             <i class="fa {{ $pdf->isImage() ? 'fa-image' : 'fa-file-pdf' }} mr-1"></i>{{ $pdf->isImage() ? __('IMG') : __('PDF') }} {{ strtok($pdf->file_name, ' ') }}
                                                         </a>
                                                     @endforeach
                                                 </div>
-                                            @elseif(($installation->store?->photos ?? collect())->isEmpty())
+                                            @elseif(($installation->store?->photos ?? collect())->isEmpty() && ($installation->store?->ibnFiles ?? collect())->isEmpty())
                                                 <span class="text-muted">—</span>
                                             @endif
-                                            @include('backoffice.installations.partials.ficheiros_loja', ['store' => $installation->store, 'semIbn' => true])
+                                            {{-- Fotografias da loja e, ao lado, o ícone do IBN --}}
+                                            @include('backoffice.installations.partials.ficheiros_loja', ['store' => $installation->store])
                                         </td>
                                         <td data-label="{{ __('Ações') }}" class="text-right">
                                             <div class="d-flex justify-content-end">
