@@ -4,7 +4,9 @@
 @php
     $calSemana = ($vistaInicial ?? 'mes') === 'semana';
     $calVista = $calSemana ? 'dayGridWeek' : 'dayGridMonth';
-    $calBotoes = $calSemana ? 'dayGridWeek,dayGridMonth,timeGridDay' : 'dayGridMonth,timeGridWeek,timeGridDay';
+    // Semana e Dia na mesma grelha do Mês (turnos uns por baixo dos outros, com o nome e as horas inteiros);
+    // as vistas por horas espremiam os turnos que se sobrepõem (08–17 e 11–20) e cortavam os nomes
+    $calBotoes = $calSemana ? 'dayGridWeek,dayGridMonth,dayGridDay' : 'dayGridMonth,dayGridWeek,dayGridDay';
 @endphp
 @push('styles')
 <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet" />
@@ -44,6 +46,8 @@
     #calendar-agendamentos .fc-daygrid-event-harness { margin-bottom: 3px; }
     /* Vista da semana: uma linha só, por isso os dias podem ser mais altos */
     #calendar-agendamentos .fc-dayGridWeek-view .fc-daygrid-day-frame { min-height: 170px; }
+    #calendar-agendamentos .fc-dayGridDay-view .fc-daygrid-day-frame { min-height: 220px; padding: 6px 10px; }
+    #calendar-agendamentos .fc-dayGridDay-view .fc-daygrid-event-harness { max-width: 520px; }
 
     /* Turnos (Hotline e Piquete): blocos de cor cheia */
     .fc-duty-event { background: transparent !important; border: 0 !important; box-shadow: none !important; }

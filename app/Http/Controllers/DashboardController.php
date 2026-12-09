@@ -230,6 +230,51 @@ class DashboardController extends Controller
             'pedidos' => $pedidosHoje->get($t->id, collect()),
         ]);
 
+        // "Hoje e amanhã" (no lugar do calendário, para quem tem acesso ao RH): quem está na Hotline e no
+        // Piquete, quem ficou sem substituto, quem está ausente e se é feriado. O calendário completo fica em RH.
+        $hojeAmanha = null;
+        if ($user && \App\Services\HrAccess::canAccess($user)) {
+            $haDias = 2; // hoje e amanhã
+            $haDe = Carbon::today();
+            $haAte = Carbon::today()->addDays($haDias - 1);
+            $haStaff = \App\Services\HotlineRotation::staffFor('todos');
+            $haCores = \App\Services\HotlineRotation::colorMap($haStaff);
+            $haCorDoUser = $haStaff->mapWithKeys(fn ($s) => [$s->user_id => $haCores[$s->id] ?? '#64748b']);
+            $haTurnos = app(\App\Services\HotlineRotation::class)->shifts($haDe->copy(), $haAte->copy(), $haStaff)
+                ->groupBy(fn ($s) => $s->date->toDateString());
+            $haEquipa = \App\Models\HrStaff::with('user')->where('ativo', true)->get()->filter(fn ($s) => $s->user);
+            $haAusencias = \App\Services\AusenciasDaSemana::paraUtilizadores($haEquipa->pluck('user_id'), $haDe, $haAte);
+            $haFeriados = \App\Services\AusenciasDaSemana::feriados($haDe, $haAte);
+            $haPessoa = fn ($nome, $cor) => ['nome' => $nome, 'iniciais' => \App\Services\HotlineChecklist::iniciais($nome), 'cor' => $cor];
+            $hojeAmanha = collect(\Carbon\CarbonPeriod::create($haDe, $haAte)->toArray())->map(function ($dia) use ($haTurnos, $haEquipa, $haAusencias, $haFeriados, $haPessoa, $haCorDoUser) {
+                $chave = $dia->toDateString();
+                $turnos = $haTurnos->get($chave, collect());
+                $deTurno = fn ($tipo) => $turnos->where('kind', $tipo)->filter(fn ($s) => $s->worker_id)->map(fn ($s) => $haPessoa($s->name, $haCorDoUser[$s->worker_id] ?? '#64748b') + [
+                    'horas' => $s->hours,
+                    'zona' => $tipo === 'piquete' ? $s->zona : null,
+                    'substitui' => $s->worker_id !== $s->staff->user_id ? $s->titular : null,
+                ])->values()->all();
+                $ausentes = [];
+                foreach ($haEquipa as $membro) {
+                    foreach ($haAusencias[$membro->user_id . '_' . $chave] ?? [] as $marca) {
+                        $ausentes[] = $haPessoa($membro->user->name, $haCorDoUser[$membro->user_id] ?? '#94a3b8') + [
+                            'motivo' => $marca['rotulo'],
+                            'detalhe' => $marca['diaInteiro'] ? null : $marca['detalhe'],
+                        ];
+                    }
+                }
+                $ausentes = collect($ausentes)->unique(fn ($x) => $x['nome'] . '|' . $x['motivo'])->values()->all();
+                return [
+                    'dia' => $dia,
+                    'hotline' => $deTurno('hotline'),
+                    'piquete' => $deTurno('piquete'),
+                    'semSubstituto' => $turnos->filter(fn ($s) => !$s->worker_id)->map(fn ($s) => ['nome' => $s->titular, 'horas' => $s->hours])->values()->all(),
+                    'ausentes' => $ausentes,
+                    'feriado' => $haFeriados[$chave] ?? null,
+                ];
+            });
+        }
+
     return view('backoffice.dashboard.index', compact(
         'labels',
         'data',
@@ -246,7 +291,8 @@ class DashboardController extends Controller
         'totalTarefasAtrasadas',
         'instalacoesBreve',
         'diasAvisoInstalacao',
-        'servicoHoje'
+        'servicoHoje',
+        'hojeAmanha'
     ));
     }
 
