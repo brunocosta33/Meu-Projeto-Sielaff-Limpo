@@ -37,6 +37,10 @@ class AppointmentController extends Controller
             $query->whereDate('scheduled_date', $request->data);
         }
 
+        // Cliente (Sonae / Lidl): os números dos botões contam com os outros filtros, mas sem o do cliente
+        $porCliente = \App\Support\FiltroCliente::contar((clone $query)->get());
+        \App\Support\FiltroCliente::aplicar($query, $request->cliente);
+
         $summaryQuery = clone $query;
         $summaryAppointments = $summaryQuery->get();
 
@@ -58,7 +62,7 @@ class AppointmentController extends Controller
             'cancelled' => $summaryAppointments->where('status', 'Cancelado')->count(),
         ];
 
-        return view('backoffice.appointments.index', compact('appointments', 'summary'));
+        return view('backoffice.appointments.index', compact('appointments', 'summary', 'porCliente'));
     }
 
 

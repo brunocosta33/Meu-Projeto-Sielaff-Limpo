@@ -22,7 +22,7 @@
                         <option value="">{{ __('-- Selecione a Loja --') }}</option>
                         @foreach($stores as $store)
                             <option value="{{ $store->id }}" {{ $appointment->store_id == $store->id ? 'selected' : '' }}>
-                                {{ $store->nome_loja }} ({{ $store->codigo_loja }})
+                                {{ $store->nome_loja }} ({{ $store->codigo_loja }}){{ filled($store->insignia) ? ' · ' . ucfirst($store->insignia) : '' }}
                             </option>
                         @endforeach
                     </select>

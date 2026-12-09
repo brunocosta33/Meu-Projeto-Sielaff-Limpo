@@ -12,7 +12,7 @@
                 <h5 class="card-title">{{ __('Detalhes da Instalação') }}</h5>
 
                 <ul class="list-group mb-4">
-                    <li class="list-group-item"><strong>{{ __('Loja') }}:</strong> {{ $installation->store->nome_loja ?? '—' }}</li>
+                    <li class="list-group-item"><strong>{{ __('Loja') }}:</strong> {{ $installation->store->nome_loja ?? '—' }} @include('backoffice.partials.insignia', ['store' => $installation->store])</li>
                     <li class="list-group-item"><strong>{{ __('Equipa Técnica') }}:</strong> {{ $installation->team->nome ?? '—' }}</li>
                     <li class="list-group-item"><strong>{{ __('Data') }}:</strong> {{ \Carbon\Carbon::parse($installation->scheduled_date)->format('d/m/Y') }}</li>
                     <li class="list-group-item"><strong>{{ __('Hora') }}:</strong> {{ $installation->scheduled_time }}</li>

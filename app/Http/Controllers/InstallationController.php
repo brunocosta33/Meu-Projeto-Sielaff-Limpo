@@ -42,6 +42,10 @@ class InstallationController extends Controller
             $query->whereDate('scheduled_date', request('data'));
         }
 
+        // Cliente (Sonae / Lidl): os números dos botões contam com os outros filtros, mas sem o do cliente
+        $porCliente = \App\Support\FiltroCliente::contar((clone $query)->get());
+        \App\Support\FiltroCliente::aplicar($query, request('cliente'));
+
         $summaryQuery = clone $query;
         $summaryInstallations = $summaryQuery->get();
 
@@ -63,7 +67,7 @@ class InstallationController extends Controller
             'cancelled' => $summaryInstallations->where('status', 'Cancelado')->count(),
         ];
 
-        return view('backoffice.installations.index', compact('installations', 'summary'));
+        return view('backoffice.installations.index', compact('installations', 'summary', 'porCliente'));
     }
 
     public function create()

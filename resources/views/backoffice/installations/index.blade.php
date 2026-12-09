@@ -434,7 +434,10 @@
                         </div>
                     </div>
 
+                    @include('backoffice.partials.clientes_filtro', ['rota' => 'backoffice.installations.index'])
+
                     <form method="GET" action="{{ route('backoffice.installations.index') }}" class="installations-filter mb-4">
+                        @if(request('cliente'))<input type="hidden" name="cliente" value="{{ request('cliente') }}">@endif
                         <div class="form-row align-items-end">
                             <div class="col-md-3 mb-3">
                                 <label>{{ __('Código da Loja') }}</label>
@@ -523,6 +526,7 @@
                                     <tr class="installation-week-{{ $weekNumber % 6 }} {{ $isToday ? 'installation-today-row' : '' }}">
                                         <td class="installation-week-cell" data-label="{{ __('Loja') }}">
                                             <span class="installation-store-code">{{ $installation->store->codigo_loja ?? '-' }}</span>
+                                            @include('backoffice.partials.insignia', ['store' => $installation->store])
                                             <div class="mt-2 font-weight-bold">{{ $installation->store->nome_loja ?? '-' }}</div>
                                         </td>
                                         <td class="installation-week-cell" data-label="{{ __('Equipa Técnica') }}">

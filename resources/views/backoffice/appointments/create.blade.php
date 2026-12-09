@@ -21,7 +21,7 @@
                     <select name="store_id" class="form-control" required>
                         <option value="">{{ __('-- Selecione a Loja --') }}</option>
                         @foreach($stores as $store)
-                            <option value="{{ $store->id }}">{{ $store->nome_loja }} ({{ $store->codigo_loja }})</option>
+                            <option value="{{ $store->id }}">{{ $store->nome_loja }} ({{ $store->codigo_loja }}){{ filled($store->insignia) ? ' · ' . ucfirst($store->insignia) : '' }}</option>
                         @endforeach
                     </select>
                 </div>

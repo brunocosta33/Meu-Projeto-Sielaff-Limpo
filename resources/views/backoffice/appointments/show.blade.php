@@ -20,7 +20,7 @@
                     </tr>
                     <tr>
                         <th>{{ __('Loja') }}</th>
-                        <td>{{ $appointment->store->nome_loja ?? '-' }} ({{ $appointment->store->codigo_loja ?? '-' }})</td>
+                        <td>{{ $appointment->store->nome_loja ?? '-' }} ({{ $appointment->store->codigo_loja ?? '-' }}) @include('backoffice.partials.insignia', ['store' => $appointment->store])</td>
                     </tr>
                     <tr>
                         <th>{{ __('Transportadora') }}</th>
