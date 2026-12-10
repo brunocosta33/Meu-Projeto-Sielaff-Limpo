@@ -630,7 +630,7 @@
                                         -
                                     @endif
                                 </td>
-                                @php($dateValue = optional($technicalRequest->{$dateField ?? 'data_pedido'}))
+                                @php($dateValue = optional($technicalRequest->{$dateField ?? 'data_pedido'} ?? (isset($dateFallback) ? $technicalRequest->{$dateFallback} : null)))
                                 <td class="open-col-date" data-label="{{ $dateLabel ?? __('Pedido') }}">{{ $dateValue->format('d/m/Y') ?: '-' }}</td>
                                 <td class="open-tech-description" data-label="{{ __('Descrição') }}">{{ \Illuminate\Support\Str::limit($technicalRequest->descricao_problema ?: '-', 90) }}</td>
                                 <td class="open-col-action" data-label="{{ __('Abrir') }}">

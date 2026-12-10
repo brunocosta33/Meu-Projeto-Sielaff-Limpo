@@ -397,7 +397,7 @@ class TechnicalRequestController extends Controller
                 return [
                     'technician' => $technician,
                     'total' => $technicianRequests->count(),
-                    'active_total' => $technicianRequests->where('estado', '!=', 'concluido')->count(),
+                    'active_total' => $technicianRequests->whereNotIn('estado', TechnicalRequest::ESTADOS_FECHADOS)->count(),
                     'states' => $stateCounts,
                 ];
             })
@@ -445,8 +445,8 @@ class TechnicalRequestController extends Controller
 
         $query = TechnicalRequest::with(['store', 'machine', 'machines.machine', 'assignedTechnician'])
             ->where('assigned_technician_id', $technician->id)
-            ->where('estado', '!=', 'concluido')
-            ->orderByRaw("FIELD(estado, 'pendente', 'agendado', 'aguarda_peca', 'cancelado', 'concluido')")
+            ->whereNotIn('estado', TechnicalRequest::ESTADOS_FECHADOS)
+            ->orderByRaw("FIELD(estado, 'pendente', 'agendado', 'aguarda_peca')")
             ->orderBy('data_pedido', 'desc');
 
         $this->applyDateFilters($query, $request);
@@ -519,8 +519,8 @@ class TechnicalRequestController extends Controller
             ->where('assigned_technician_id', $technician->id)
             // Ao técnico mostra-se o dia de hoje e o que ficou por fechar; a semana está em "A Minha Semana"
             ->when($soHoje, fn ($q) => $q->deHojeOuPorFechar())
-            ->where('estado', '!=', 'concluido')
-            ->orderByRaw("FIELD(estado, 'pendente', 'agendado', 'aguarda_peca', 'cancelado', 'concluido')")
+            ->whereNotIn('estado', TechnicalRequest::ESTADOS_FECHADOS)
+            ->orderByRaw("FIELD(estado, 'pendente', 'agendado', 'aguarda_peca')")
             ->orderBy('data_pedido', 'desc');
 
         $this->applyDateFilters($query, $request);
@@ -559,9 +559,10 @@ class TechnicalRequestController extends Controller
     {
         abort_unless($this->isAdmin(), 403);
 
+        // Fechados: concluídos e cancelados. O cancelado não tem data de resolução, conta a da última alteração.
         $query = TechnicalRequest::with(['store', 'machine', 'machines.machine', 'assignedTechnician'])
-            ->where('estado', 'concluido')
-            ->orderByDesc('data_resolucao')
+            ->whereIn('estado', TechnicalRequest::ESTADOS_FECHADOS)
+            ->orderByRaw('COALESCE(data_resolucao, updated_at) DESC')
             ->orderByDesc('updated_at');
 
         return view('backoffice.technical_requests.open_by_technician', [
@@ -572,11 +573,12 @@ class TechnicalRequestController extends Controller
             'canExport' => false,
             'showMobileSummary' => false,
             'pageTitle' => __('Pedidos fechados'),
-            'pageCopy' => __('Todos os pedidos concluídos, ordenados pela data de fecho mais recente.'),
+            'pageCopy' => __('Todos os pedidos concluídos e cancelados, ordenados pela data de fecho mais recente.'),
             'emptyMessage' => __('Ainda não existem pedidos fechados.'),
             'backRoute' => route('backoffice.technical_requests.index'),
             'dateLabel' => __('Resolução'),
             'dateField' => 'data_resolucao',
+            'dateFallback' => 'updated_at',
         ]);
     }
 
@@ -585,8 +587,8 @@ class TechnicalRequestController extends Controller
         abort_unless($this->isAdmin(), 403);
 
         $query = TechnicalRequest::with(['store', 'machine', 'machines.machine', 'assignedTechnician'])
-            ->where('estado', '!=', 'concluido')
-            ->orderByRaw("FIELD(estado, 'pendente', 'agendado', 'aguarda_peca', 'cancelado', 'concluido')")
+            ->whereNotIn('estado', TechnicalRequest::ESTADOS_FECHADOS)
+            ->orderByRaw("FIELD(estado, 'pendente', 'agendado', 'aguarda_peca')")
             ->orderBy('data_pedido', 'desc');
 
         if (!$includeUnassigned) {
@@ -616,7 +618,6 @@ class TechnicalRequestController extends Controller
                 'pending' => $requests->where('estado', 'pendente')->count(),
                 'scheduled' => $requests->where('estado', 'agendado')->count(),
                 'awaiting_part' => $requests->where('estado', 'aguarda_peca')->count(),
-                'cancelled' => $requests->where('estado', 'cancelado')->count(),
             ],
             'statuses' => self::translatedLabels(self::STATUSES),
             'priorities' => self::translatedLabels(self::PRIORITIES),
@@ -999,7 +1000,7 @@ class TechnicalRequestController extends Controller
     {
         $status = $request->input('estado');
 
-        if (!$status || $status === 'concluido' || !array_key_exists($status, self::STATUSES)) {
+        if (!$status || in_array($status, TechnicalRequest::ESTADOS_FECHADOS, true) || !array_key_exists($status, self::STATUSES)) {
             return null;
         }
 

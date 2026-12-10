@@ -606,10 +606,6 @@
                 <span class="open-summary-label">{{ __('Aguarda Peça') }}</span>
                 <div class="open-summary-value text-danger">{{ $openSummary['awaiting_part'] }}</div>
             </div>
-            <div class="open-summary-card">
-                <span class="open-summary-label">{{ __('Cancelados') }}</span>
-                <div class="open-summary-value text-muted">{{ $openSummary['cancelled'] }}</div>
-            </div>
         </div>
 
         <div class="open-tech-panel">

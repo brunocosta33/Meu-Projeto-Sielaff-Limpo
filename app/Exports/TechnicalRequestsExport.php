@@ -131,7 +131,7 @@ class TechnicalRequestsExport implements FromCollection, WithHeadings, WithEvent
         }
 
         if (!empty($this->filters['open_only'])) {
-            $query->where('estado', '!=', 'concluido');
+            $query->whereNotIn('estado', TechnicalRequest::ESTADOS_FECHADOS);
         }
 
         if (!empty($this->filters['prioridade'])) {
