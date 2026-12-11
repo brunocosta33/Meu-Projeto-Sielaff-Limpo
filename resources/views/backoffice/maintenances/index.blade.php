@@ -261,7 +261,7 @@
             <a href="{{ route('backoffice.maintenances.index', ['ano' => $year, 'mes' => 'sem_data'] + $filters) }}"
                class="mt-mes-btn {{ $mesEscolhido === 'sem_data' ? 'on' : '' }}">
                 {{ __('Sem data neste ano') }}
-                <span class="n">{{ ($counts['por_definir'] ?? 0) + ($counts['contrato_futuro'] ?? 0) }}</span>
+                <span class="n">{{ $semData }}</span>
             </a>
         </div>
 

@@ -31,9 +31,9 @@ class StoreMaintenanceController extends Controller
 
         $rows = $this->linhasDoAno($year);
 
-        // Quantas em cada mês deste ano, para a barra dos meses
+        // Quantas em cada mês, para a barra dos meses (com as dos contratos que começam no ano a seguir, no mês delas)
         $meses = $rows
-            ->filter(fn ($r) => $r->due && $r->status !== 'contrato_futuro')
+            ->filter(fn ($r) => $r->due && ($r->status !== 'contrato_futuro' || $r->proximoAno))
             ->countBy(fn ($r) => (int) $r->due->month);
 
         // As contagens dos estados e dos clientes são as do mês que se está a ver
@@ -42,6 +42,8 @@ class StoreMaintenanceController extends Controller
             : $rows;
 
         $counts = $doMes->countBy('status');
+        // "Sem data neste ano": por definir e os contratos que só começam mais tarde (os do ano a seguir estão nos meses)
+        $semData = $doMes->filter(fn ($r) => in_array($r->status, ['por_definir', 'contrato_futuro'], true) && !$r->proximoAno)->count();
         $clientes = $doMes->countBy(fn ($r) => $r->store->clienteKey() ?? 'outros');
         $zonas = $doMes->countBy(fn ($r) => $r->store->zona ?: 'sem');
 
@@ -65,6 +67,7 @@ class StoreMaintenanceController extends Controller
             'counts' => $counts,
             'meses' => $meses,
             'mesEscolhido' => $request->input('mes'),
+            'semData' => $semData,
             'clientes' => $clientes,
             'zonas' => $zonas,
             'zonasConfig' => Store::ZONAS,
@@ -165,9 +168,10 @@ class StoreMaintenanceController extends Controller
         }
 
         if ($request->filled('mes')) {
+            // Os contratos que começam no ano a seguir contam no mês deles (já se podem passar ao técnico)
             $rows = $request->mes === 'sem_data'
-                ? $rows->filter(fn ($r) => in_array($r->status, ['por_definir', 'contrato_futuro'], true))
-                : $rows->filter(fn ($r) => $r->due && $r->status !== 'contrato_futuro' && $r->due->month === (int) $request->mes);
+                ? $rows->filter(fn ($r) => in_array($r->status, ['por_definir', 'contrato_futuro'], true) && !$r->proximoAno)
+                : $rows->filter(fn ($r) => $r->due && ($r->status !== 'contrato_futuro' || $r->proximoAno) && $r->due->month === (int) $request->mes);
         }
 
         if ($request->filled('q')) {
