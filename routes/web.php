@@ -39,6 +39,8 @@ use App\Http\Controllers\StockController;
 use App\Http\Controllers\StockImportController;
 use App\Http\Controllers\ToolDeliveryController;
 use App\Http\Controllers\TechnicalRequestController;
+use App\Http\Controllers\GuiaController;
+use App\Http\Controllers\ConsumoPecaController;
 use App\Http\Controllers\TechnicalScheduleController;
 use App\Http\Controllers\InstallationController;
 use App\Http\Controllers\TechnicianController;
@@ -216,6 +218,23 @@ Route::group(['middleware' => ['auth', 'restrictTechnicianAccess']], function ()
         Route::get('/anexo/{file}/miniatura', [StoreMaintenanceController::class, 'thumb'])->name('file.thumb');
         Route::delete('/anexo/{file}', [StoreMaintenanceController::class, 'deleteFile'])->name('file.delete');
     });
+
+    // Guias e consumos: as guias dos técnicos (PDF e Excel "Saída de stock") e as peças gastas nos pedidos
+    Route::prefix('backoffice/guias')->name('backoffice.guias.')->group(function () {
+        Route::get('/', [GuiaController::class, 'index'])->name('index');
+        Route::post('/', [GuiaController::class, 'store'])->name('store');
+        Route::get('/ficheiro/{ficheiro}', [GuiaController::class, 'file'])->name('ficheiro');
+        Route::delete('/ficheiro/{ficheiro}', [GuiaController::class, 'deleteFile'])->name('ficheiro.delete');
+        Route::get('/{guia}', [GuiaController::class, 'show'])->name('show');
+        Route::put('/{guia}', [GuiaController::class, 'update'])->name('update');
+        Route::post('/{guia}/ficheiros', [GuiaController::class, 'addFiles'])->name('ficheiros.store');
+        Route::get('/{guia}/excel', [GuiaController::class, 'excel'])->name('excel');
+        Route::post('/{guia}/linhas', [GuiaController::class, 'addLine'])->name('linhas.store');
+    });
+    Route::get('backoffice/consumos/pecas', [ConsumoPecaController::class, 'pesquisar'])->name('backoffice.consumos.pecas');
+    Route::post('backoffice/technical-requests/{id}/pecas', [ConsumoPecaController::class, 'adicionarAoPedido'])->name('backoffice.technical_requests.pecas.store');
+    Route::patch('backoffice/consumos/{consumo}', [ConsumoPecaController::class, 'atualizar'])->name('backoffice.consumos.update');
+    Route::delete('backoffice/consumos/{consumo}', [ConsumoPecaController::class, 'apagar'])->name('backoffice.consumos.destroy');
 
     // Assistência > Fora da Garantia: cotações e ordens de compra (Coordenador e Country Manager)
     Route::prefix('backoffice/fora-garantia')->name('backoffice.warranty.')->middleware('hr.access:warranty')->group(function () {

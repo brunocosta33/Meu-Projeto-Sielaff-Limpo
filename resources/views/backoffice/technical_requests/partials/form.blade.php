@@ -349,6 +349,12 @@
                         </div>
                     @endif
 
+                    @if($isEdit)
+                        <div class="form-group mt-3 mb-0">
+                            @include('backoffice.technical_requests.partials.pecas', ['pedido' => $technicalRequest, 'podeGerir' => $canManageAll, 'comTitulo' => true])
+                        </div>
+                    @endif
+
                     <div class="form-group mt-3 mb-0">
                         <label for="files">{{ __('Anexos') }}</label>
                         <input type="file" name="files[]" id="files" class="form-control @error('files.*') is-invalid @enderror" accept="application/pdf,image/*" multiple>

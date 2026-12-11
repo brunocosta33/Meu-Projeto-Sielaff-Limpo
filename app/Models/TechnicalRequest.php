@@ -146,6 +146,12 @@ class TechnicalRequest extends Model
         return $this->hasMany(TechnicalRequestMachine::class, 'technical_request_id');
     }
 
+    /** As peças gastas neste pedido (só registo: não mexe no stock). */
+    public function consumos()
+    {
+        return $this->hasMany(ConsumoPeca::class, 'technical_request_id')->orderBy('id');
+    }
+
     public function files()
     {
         return $this->hasMany(TechnicalRequestFile::class);
@@ -166,5 +172,7 @@ class TechnicalRequest extends Model
     {
         // Ao fechar (ou reabrir) um pedido de manutenção anual, as Manutenções acompanham
         static::saved(fn (TechnicalRequest $pedido) => \App\Services\MaintenanceSync::aoGuardarPedido($pedido));
+        // Ao fechar (ou reabrir) um pedido, as peças gastas entram (ou saem) da guia do técnico
+        static::saved(fn (TechnicalRequest $pedido) => \App\Services\GuiasConsumos::aoGuardarPedido($pedido));
     }
 }

@@ -775,6 +775,17 @@
                             </div>
                         </div>
                     </div>
+                    <div class="col-12 mt-3" id="pecas">
+                        <div class="technical-request-info-card text-card">
+                            <div class="technical-request-info-header">
+                                <i class="fas fa-cogs"></i>
+                                {{ __('Peças usadas') }}
+                            </div>
+                            <div class="technical-request-info-body">
+                                @include('backoffice.technical_requests.partials.pecas', ['pedido' => $request, 'podeGerir' => $canManageAll])
+                            </div>
+                        </div>
+                    </div>
                     <div class="col-12 mt-3">
                         <div class="technical-request-info-card text-card">
                             <div class="technical-request-info-header">

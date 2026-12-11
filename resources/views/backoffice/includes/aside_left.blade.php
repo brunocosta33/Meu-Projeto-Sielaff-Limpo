@@ -51,6 +51,12 @@ use App\Models\Base;
                 <span class="hidden-sm-down">{{ __('Catálogo de Peças') }}</span>
             </a>
         </li>
+        <li>
+            <a href="{{ route('backoffice.guias.index') }}">
+                <i class="fas fa-file-invoice me-2"></i>
+                <span class="hidden-sm-down">{{ __('A Minha Guia') }}</span>
+            </a>
+        </li>
         @else
         <li>
             <a href="{{ route('backoffice.index') }}" class="collapsed" data-parent="#sidebar">
@@ -160,6 +166,7 @@ use App\Models\Base;
         </a>
         <ul class="collapse list-unstyled" id="pageSubmenuStock" data-parent="#menu-left">
             <li><a href="{{ route('backoffice.parts.index') }}"><i class="fas fa-search me-2"></i>{{ __('Catálogo de Peças') }}</a></li>
+            <li><a href="{{ route('backoffice.guias.index') }}"><i class="fas fa-file-invoice me-2"></i>{{ __('Guias e Consumos') }}</a></li>
             <li><a href="{{ route('backoffice.stock.items.index') }}"><i class="fas fa-cubes me-2"></i>{{ __('Peças e Armazém') }}</a></li>
             <li><a href="{{ route('backoffice.deliveries.index') }}"><i class="fas fa-dolly me-2"></i>{{ __('Entregas a Técnicos') }}</a></li>
             {{-- Stock por Técnico e Movimentos de Stock: escondidos do menu. O registo passou a ser
