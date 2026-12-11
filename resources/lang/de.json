@@ -1,4 +1,9 @@
 {
+  "Feita em :data": "Erledigt am :data",
+  "Página :n de :total": "Seite :n von :total",
+  "Criar um PDF com as fotografias": "PDF mit den Fotos erstellen",
+  "Não foi possível incluir (formato HEIC): :nomes": "Konnte nicht eingefügt werden (HEIC-Format): :nomes",
+  "As fotografias desta manutenção estão num formato que não dá para pôr em PDF (HEIC). Abra-as uma a uma no site.": "Die Fotos dieser Wartung haben ein Format, das nicht in ein PDF übernommen werden kann (HEIC). Öffnen Sie sie einzeln auf der Website.",
   "Todos os pedidos concluídos e cancelados, ordenados pela data de fecho mais recente.": "Alle abgeschlossenen und stornierten Anfragen, sortiert nach dem neuesten Abschlussdatum.",
   "Ausentes": "Abwesend",
   "Substitui :nome": "Vertritt :nome",

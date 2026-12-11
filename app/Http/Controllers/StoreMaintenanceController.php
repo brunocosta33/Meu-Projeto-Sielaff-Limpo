@@ -11,6 +11,7 @@ use App\Models\StoreMaintenanceRecord;
 use App\Models\TechnicalRequest;
 use App\Models\User;
 use App\Services\MaintenanceSync;
+use App\Support\PdfFotografias;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -504,6 +505,72 @@ class StoreMaintenanceController extends Controller
         abort_unless(Storage::disk(self::DISK)->exists($ficheiro->path), 404);
 
         return Storage::disk(self::DISK)->response($ficheiro->path, $ficheiro->nome);
+    }
+
+    /**
+     * As fotografias de uma manutenção feita, juntas num PDF (duas por página, com a loja, a data
+     * e o técnico no topo), para enviar ao cliente. As que o servidor não sabe ler (HEIC) ficam de fora, com aviso.
+     */
+    public function photosPdf($recordId)
+    {
+        $record = StoreMaintenanceRecord::with(['maintenance.store.machines', 'technician', 'files'])->findOrFail($recordId);
+        $fotos = $record->files->where('tipo', 'foto')->sortBy('id');
+        abort_if($fotos->isEmpty(), 404);
+
+        // Fotografias do telemóvel ocupam muita memória enquanto se reduzem
+        @ini_set('memory_limit', '512M');
+        @set_time_limit(180);
+
+        $imagens = [];
+        $deFora = [];
+        foreach ($fotos as $foto) {
+            $imagem = Storage::disk(self::DISK)->exists($foto->path)
+                ? PdfFotografias::imagem(Storage::disk(self::DISK)->path($foto->path))
+                : null;
+            $imagem ? $imagens[] = $imagem : $deFora[] = $foto->nome;
+        }
+
+        if (!$imagens) {
+            flash(__('As fotografias desta manutenção estão num formato que não dá para pôr em PDF (HEIC). Abra-as uma a uma no site.'))->warning();
+
+            return back();
+        }
+
+        $loja = $record->maintenance->store;
+        $nomeLoja = trim($loja->codigo_loja . ' — ' . $loja->nome_loja . ($loja->cidade ? ' (' . $loja->cidade . ')' : ''));
+        $titulo = __('Manutenção anual :ano', ['ano' => $record->ano]);
+        $linhas = [
+            $nomeLoja,
+            __('Feita em :data', ['data' => $record->data_realizada->format('d/m/Y')])
+                . ($record->technician ? ' · ' . __('Técnico') . ': ' . $record->technician->name : ''),
+        ];
+        $maquinas = $loja->machines->whereNull('deleted_at')->sortBy('serial_number')
+            ->map(fn ($m) => trim($m->serial_number . ' ' . ($m->descricao ?: $m->modelo)))->filter()->implode(' · ');
+        if ($maquinas !== '') {
+            $linhas[] = __('Máquinas') . ': ' . $maquinas;
+        }
+        $avisos = $deFora ? [__('Não foi possível incluir (formato HEIC): :nomes', ['nomes' => implode(', ', $deFora)])] : [];
+
+        $logo = \App\Models\Base::logo();
+        $logoImagem = $logo && $logo->url && $logo->file
+            ? PdfFotografias::imagem(public_path(ltrim($logo->url, '/') . $logo->file), 600)
+            : null;
+
+        $pdf = PdfFotografias::gerar(
+            $titulo,
+            $linhas,
+            $titulo . ' · ' . $loja->codigo_loja . ' — ' . $loja->nome_loja,
+            $imagens,
+            $logoImagem,
+            $avisos,
+            __('Página :n de :total')
+        );
+        $nome = \Illuminate\Support\Str::slug('manutencao ' . $record->ano . ' ' . $loja->codigo_loja . ' ' . $loja->nome_loja . ' fotografias') . '.pdf';
+
+        return response($pdf, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="' . $nome . '"',
+        ]);
     }
 
     /** A miniatura de uma fotografia (ou a própria imagem, se não houver). */

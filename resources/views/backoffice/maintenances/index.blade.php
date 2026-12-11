@@ -130,6 +130,12 @@
                        line-height: 1; font-size: .85rem; box-shadow: 0 1px 4px rgba(19, 34, 56, .25); opacity: 0; }
     .mt-foto:hover .apagar { opacity: 1; }
     .mt-foto .apagar:hover { color: #fff; background: #b3261e; }
+    /* Ao lado das fotografias: juntá-las num PDF */
+    .mt-fotos-pdf { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem;
+                    width: 54px; height: 54px; border: 1px solid #f3c4c4; border-radius: 10px; background: #fff5f5;
+                    color: #c62828; font-size: .66rem; font-weight: 800; text-decoration: none !important; }
+    .mt-fotos-pdf i { font-size: 1.15rem; }
+    .mt-fotos-pdf:hover { background: #c62828; border-color: #c62828; color: #fff; }
 
     /* Passar ao técnico */
     .mt-sel-caixa { display: inline-flex; align-items: center; margin-right: .35rem; vertical-align: middle; }
@@ -485,6 +491,10 @@
                                                         </form>
                                                     </span>
                                                 @endforeach
+                                                <a href="{{ route('backoffice.maintenances.photos.pdf', $row->record->id) }}" target="_blank" rel="noopener"
+                                                   class="mt-fotos-pdf" title="{{ __('Criar um PDF com as fotografias') }}">
+                                                    <i class="fas fa-file-pdf"></i><span>PDF</span>
+                                                </a>
                                             </div>
                                         @endif
 

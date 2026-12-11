@@ -1,4 +1,9 @@
 {
+    "Feita em :data": "Realizada el :data",
+    "Página :n de :total": "Página :n de :total",
+    "Criar um PDF com as fotografias": "Crear un PDF con las fotografías",
+    "Não foi possível incluir (formato HEIC): :nomes": "No se pudieron incluir (formato HEIC): :nomes",
+    "As fotografias desta manutenção estão num formato que não dá para pôr em PDF (HEIC). Abra-as uma a uma no site.": "Las fotografías de este mantenimiento están en un formato que no se puede poner en PDF (HEIC). Ábralas una a una en el sitio.",
     "Todos os pedidos concluídos e cancelados, ordenados pela data de fecho mais recente.": "Todas las solicitudes finalizadas y canceladas, ordenadas por la fecha de cierre más reciente.",
     "Ausentes": "Ausentes",
     "Substitui :nome": "Sustituye a :nome",
