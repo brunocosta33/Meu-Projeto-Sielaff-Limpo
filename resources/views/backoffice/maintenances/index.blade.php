@@ -351,8 +351,8 @@
                             @endif
                             <tr style="--cliente: {{ $cliente['color'] ?? 'transparent' }}">
                                 <td class="mt-store">
-                                    @if($row->maintenance && !$row->record && !$row->pedido && $row->status !== 'contrato_futuro')
-                                        <span class="mt-sel-caixa"><input type="checkbox" class="mt-sel" value="{{ $row->maintenance->id }}" data-grupo="{{ $row->grupo }}"
+                                    @if($row->maintenance && !$row->record && !$row->pedido && ($row->status !== 'contrato_futuro' || $row->proximoAno))
+                                        <span class="mt-sel-caixa"><input type="checkbox" class="mt-sel" value="{{ $row->maintenance->id }}" data-grupo="{{ $row->grupo }}" data-ano="{{ $row->ano }}"
                                                data-loja="{{ $row->store->codigo_loja }} — {{ $row->store->nome_loja }}" title="{{ __('Selecionar para passar ao técnico') }}"></span>
                                     @endif
                                     @if($cliente)
@@ -519,14 +519,14 @@
                                             <button class="btn btn-sm btn-outline-secondary" title="{{ __('Anular registo') }}"><i class="fa fa-undo"></i></button>
                                         </form>
                                     @else
-                                        @if(!$row->pedido && $row->status !== 'contrato_futuro')
+                                        @if(!$row->pedido && ($row->status !== 'contrato_futuro' || $row->proximoAno))
                                             <button type="button" class="btn btn-sm btn-outline-primary mt-passar-um" title="{{ __('Passar ao técnico') }}"
-                                                    data-id="{{ $row->maintenance->id }}" data-loja="{{ $row->store->codigo_loja }} — {{ $row->store->nome_loja }}">
+                                                    data-id="{{ $row->maintenance->id }}" data-ano="{{ $row->ano }}" data-loja="{{ $row->store->codigo_loja }} — {{ $row->store->nome_loja }}">
                                                 <i class="fas fa-user-plus"></i> {{ __('Passar') }}
                                             </button>
                                         @endif
                                         <button type="button" class="btn btn-sm btn-success" data-toggle="modal" data-target="#mt-done"
-                                                data-action="{{ route('backoffice.maintenances.done', $row->maintenance->id) }}"
+                                                data-action="{{ route('backoffice.maintenances.done', $row->maintenance->id) }}" data-ano="{{ $row->ano ?? $year }}"
                                                 data-store="{{ $row->store->codigo_loja }} — {{ $row->store->nome_loja }}"
                                                 data-window="{{ $row->maintenance->isFlexivel()
                                                     ? \Illuminate\Support\Str::ucfirst($row->due->translatedFormat('F \d\e Y')) . ' (' . __('pode ser de :de a :a', ['de' => $row->start->format('d/m/Y'), 'a' => $row->end->format('d/m/Y')]) . ')'
@@ -559,9 +559,9 @@
     <div class="modal-dialog" role="document">
         <form method="POST" class="modal-content" id="mt-done-form" enctype="multipart/form-data">
             @csrf
-            <input type="hidden" name="ano" value="{{ $year }}">
+            <input type="hidden" name="ano" value="{{ $year }}" id="mt-done-ano-campo">
             <div class="modal-header">
-                <h5 class="modal-title"><i class="fa fa-check-circle text-success"></i> {{ __('Manutenção feita') }} {{ $year }}</h5>
+                <h5 class="modal-title"><i class="fa fa-check-circle text-success"></i> {{ __('Manutenção feita') }} <span id="mt-done-ano">{{ $year }}</span></h5>
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
             </div>
             <div class="modal-body">
@@ -618,7 +618,7 @@
             <input type="hidden" name="ano" value="{{ $year }}">
             <div id="mt-passar-ids"></div>
             <div class="modal-header">
-                <h5 class="modal-title"><i class="fas fa-user-plus text-primary"></i> {{ __('Passar ao técnico') }} · {{ $year }}</h5>
+                <h5 class="modal-title"><i class="fas fa-user-plus text-primary"></i> {{ __('Passar ao técnico') }} · <span id="mt-passar-ano">{{ $year }}</span></h5>
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
             </div>
             <div class="modal-body">
@@ -758,6 +758,8 @@
         $('#mt-done').on('show.bs.modal', function (e) {
             var b = $(e.relatedTarget);
             $('#mt-done-form').attr('action', b.data('action'));
+            $('#mt-done-ano-campo').val(b.data('ano') || {{ $year }});
+            $('#mt-done-ano').text(b.data('ano') || {{ $year }});
             $('#mt-done-store').text(b.data('store'));
             $('#mt-done-window').text(b.data('window'));
         });
@@ -784,11 +786,13 @@
         // Passar ao técnico: uma loja (botão da linha) ou as selecionadas (barra em baixo)
         var textos = { uma: @json(__('Esta loja:')), varias: @json(__(':n lojas:')) };
         var abrirPassar = function (lojas) {
-            var ids = $('#mt-passar-ids').empty(), lista = $('#mt-passar-lojas').empty();
+            var ids = $('#mt-passar-ids').empty(), lista = $('#mt-passar-lojas').empty(), anos = [];
             lojas.forEach(function (l) {
                 ids.append($('<input type="hidden" name="manutencoes[]">').val(l.id));
                 lista.append($('<div>').text(l.loja));
+                if (l.ano && anos.indexOf(String(l.ano)) < 0) anos.push(String(l.ano));
             });
+            $('#mt-passar-ano').text(anos.length ? anos.sort().join(' / ') : {{ $year }});
             $('#mt-passar-titulo').text(lojas.length === 1 ? textos.uma : textos.varias.replace(':n', lojas.length));
             $('#mt-passar').modal('show');
         };
@@ -809,10 +813,10 @@
         });
         $('#mt-sel-limpar').on('click', function () { $('.mt-sel').prop('checked', false); atualizarBarra(); });
         $('#mt-passar-sel').on('click', function () {
-            abrirPassar($('.mt-sel:checked').map(function () { return { id: this.value, loja: $(this).data('loja') }; }).get());
+            abrirPassar($('.mt-sel:checked').map(function () { return { id: this.value, ano: $(this).data('ano'), loja: $(this).data('loja') }; }).get());
         });
         $(document).on('click', '.mt-passar-um', function () {
-            abrirPassar([{ id: $(this).data('id'), loja: $(this).data('loja') }]);
+            abrirPassar([{ id: $(this).data('id'), ano: $(this).data('ano'), loja: $(this).data('loja') }]);
         });
         atualizarBarra();
 

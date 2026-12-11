@@ -52,7 +52,7 @@ class StoreMaintenanceController extends Controller
             'label' => $doGrupo->first()->grupoLabel,
             'tipo' => $doGrupo->first()->grupoTipo,
             'total' => $doGrupo->count(),
-            'feitas' => $doGrupo->whereIn('status', ['feita', 'feita_fora'])->count(),
+            'feitas' => $doGrupo->filter(fn ($r) => $r->record)->count(),
             'atrasadas' => $doGrupo->where('status', 'atrasada')->count(),
             'zonas' => $doGrupo->countBy(fn ($r) => $r->store->zona ?: 'sem'),
         ]);
@@ -83,20 +83,22 @@ class StoreMaintenanceController extends Controller
      */
     private function linhasDoAno(int $year)
     {
-        $maintenances = StoreMaintenance::with(['records' => fn ($q) => $q->where('ano', $year)->with(['technician', 'files'])])
+        // Este ano e o seguinte: os contratos que só começam no ano a seguir já se podem passar ao técnico
+        $anos = [$year, $year + 1];
+        $maintenances = StoreMaintenance::with(['records' => fn ($q) => $q->whereIn('ano', $anos)->with(['technician', 'files'])])
             ->where('ativo', true)
             ->get()
             ->keyBy('store_id');
 
-        // Os pedidos de manutenção passados aos técnicos neste ano (o mais recente por loja; os cancelados não contam)
+        // Os pedidos de manutenção passados aos técnicos nesses anos (o mais recente por loja e ano; os cancelados não contam)
         $pedidos = TechnicalRequest::with('assignedTechnician:id,name')
             ->whereNotNull('store_maintenance_id')
-            ->where('manutencao_ano', $year)
+            ->whereIn('manutencao_ano', $anos)
             ->where('estado', '!=', 'cancelado')
             ->orderByDesc('id')
             ->get()
-            ->unique('store_maintenance_id')
-            ->keyBy('store_maintenance_id');
+            ->unique(fn ($p) => $p->store_maintenance_id . '-' . $p->manutencao_ano)
+            ->keyBy(fn ($p) => $p->store_maintenance_id . '-' . $p->manutencao_ano);
 
         return Store::with(['machines' => fn ($q) => $q->whereNull('deleted_at')->orderBy('serial_number')])
             ->orderBy('nome_loja')->get()->map(function (Store $store) use ($maintenances, $pedidos, $year) {
@@ -106,23 +108,29 @@ class StoreMaintenanceController extends Controller
             $m?->setRelation('store', $store);
 
             if (!$m || !$m->appliesTo($year)) {
+                $inicio = $m?->data_contratada->year;
+                // Começa no ano a seguir: aparece nos meses desse ano e já se pode passar ao técnico
+                $proximoAno = $inicio === $year + 1;
                 // Prazo do primeiro ano do contrato, para o que se mostra na página
-                [$start, $end] = $m ? $m->window($m->data_contratada->year) : [null, null];
+                [$start, $end] = $m ? $m->window($inicio) : [null, null];
 
                 return (object) [
                     'maintenance' => $m,
                     'store' => $store,
-                    'record' => null,
+                    'record' => $proximoAno ? $m->records->firstWhere('ano', $inicio) : null,
                     // O contrato existe, mas só começa num ano à frente: não é "por definir"
-                    'due' => $m ? $m->dueDate($m->data_contratada->year) : null,
+                    'due' => $m ? $m->dueDate($inicio) : null,
                     'start' => $start,
                     'end' => $end,
                     'status' => $m ? 'contrato_futuro' : 'por_definir',
-                    'pedido' => null,
+                    'pedido' => $proximoAno ? $pedidos->get($m->id . '-' . $inicio) : null,
+                    // O ano a que se referem os botões da linha (passar ao técnico, marcar feita)
+                    'ano' => $inicio,
+                    'proximoAno' => $proximoAno,
                 ];
             }
 
-            $record = $m->records->first();
+            $record = $m->records->firstWhere('ano', $year);
             [$start, $end] = $m->window($year);
 
             return (object) [
@@ -133,7 +141,9 @@ class StoreMaintenanceController extends Controller
                 'start' => $start,
                 'end' => $end,
                 'status' => $m->status($year, $record),
-                'pedido' => $pedidos->get($m->id),
+                'pedido' => $pedidos->get($m->id . '-' . $year),
+                'ano' => $year,
+                'proximoAno' => false,
             ];
         });
     }
@@ -176,8 +186,10 @@ class StoreMaintenanceController extends Controller
          * A ordem da lista, em grupos (cada um com o seu cabeçalho na página):
          *  1. "Em atraso", seja de que mês for — é o que não pode esperar;
          *  2. "O mês passou": as do Lidl cujo mês já passou mas que ainda estão dentro do limite;
-         *  3. um grupo por mês: o corrente primeiro, e daí para a frente até dar a volta ao ano;
-         *  4. no fim, quem não tem data este ano.
+         *  3. um grupo por mês: o corrente primeiro, e daí para a frente até ao fim do ano;
+         *  4. os meses do ano a seguir, com os contratos que só começam nesse ano (já se podem passar ao técnico);
+         *  5. os meses deste ano que já passaram;
+         *  6. no fim, quem não tem data este ano.
          * Dentro de cada grupo: primeiro as que faltam fazer, por zona (Norte, Centro, Sul);
          * depois as feitas, também por zona. Dentro da zona, o estado e o nome da loja.
          */
@@ -187,15 +199,23 @@ class StoreMaintenanceController extends Controller
         $mesAtual = now()->month;
 
         foreach ($rows as $r) {
-            // Os contratos que só começam noutro ano não entram no calendário deste
-            if (!$r->due || $r->status === 'contrato_futuro') {
+            // Os contratos que só começam noutro ano não entram no calendário deste;
+            // os que começam no ano a seguir aparecem nos meses desse ano, depois dos deste
+            if (!$r->due || ($r->status === 'contrato_futuro' && !$r->proximoAno)) {
                 [$r->grupo, $r->grupoTipo, $r->grupoLabel, $r->grupoOrdem] = ['sem', 'sem', __('Sem data neste ano'), '3-00'];
+            } elseif ($r->proximoAno) {
+                $r->grupo = 'p' . $r->due->month;
+                $r->grupoTipo = 'mes';
+                $r->grupoLabel = \Illuminate\Support\Str::ucfirst($r->due->translatedFormat('F')) . ' ' . $r->due->year;
+                $r->grupoOrdem = sprintf('2-%02d', ($esteAno ? 12 - $mesAtual : 11) + $r->due->month);
             } elseif ($r->status === 'atrasada') {
                 [$r->grupo, $r->grupoTipo, $r->grupoLabel, $r->grupoOrdem] = ['atraso', 'atraso', __('Em atraso'), '0-00'];
             } elseif ($r->status === 'janela' && $r->due->lt(now()->startOfMonth())) {
                 [$r->grupo, $r->grupoTipo, $r->grupoLabel, $r->grupoOrdem] = ['passou', 'passou', __('O mês já passou, mas ainda dentro do limite'), '1-00'];
             } else {
-                $distancia = $esteAno ? ($r->due->month - $mesAtual + 12) % 12 : $r->due->month - 1;
+                // Este ano: do mês corrente até dezembro; os meses que já passaram vão para depois dos do ano a seguir
+                $distancia = !$esteAno ? $r->due->month - 1
+                    : ($r->due->month >= $mesAtual ? $r->due->month - $mesAtual : 24 - $mesAtual + $r->due->month);
                 $r->grupo = 'm' . $r->due->month;
                 $r->grupoTipo = $esteAno && $r->due->month === $mesAtual ? 'agora' : 'mes';
                 $r->grupoLabel = \Illuminate\Support\Str::ucfirst($r->due->translatedFormat('F')) . ' ' . $this->anoDaListagem;
@@ -206,7 +226,7 @@ class StoreMaintenanceController extends Controller
         return $rows->sortBy(fn ($r) => sprintf(
             '%s-%d-%d-%02d-%s',
             $r->grupoOrdem,
-            in_array($r->status, ['feita', 'feita_fora'], true) ? 1 : 0,
+            $r->record ? 1 : 0,
             $zonas[$r->store->zona] ?? 9,
             $order[$r->status] ?? 99,
             $r->store->nome_loja
@@ -333,6 +353,8 @@ class StoreMaintenanceController extends Controller
             'data_realizada.before_or_equal' => __('A data em que foi feita não pode ser no futuro.'),
         ] + self::mensagensFicheiro());
         unset($data['folhas'], $data['fotos']);
+        // Um contrato que só começa mais tarde: a manutenção é a do primeiro ano dele
+        $data['ano'] = max((int) $data['ano'], (int) $maintenance->data_contratada->year);
 
         $record = StoreMaintenanceRecord::updateOrCreate(
             ['store_maintenance_id' => $maintenance->id, 'ano' => $data['ano']],

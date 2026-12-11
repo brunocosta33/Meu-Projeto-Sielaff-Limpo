@@ -37,19 +37,22 @@ class MaintenanceSync
         $dia = $dia ? Carbon::parse($dia)->startOfDay() : null;
 
         foreach ($manutencoes as $m) {
-            if (StoreMaintenanceRecord::where('store_maintenance_id', $m->id)->where('ano', $ano)->exists()) {
+            // Um contrato que só começa mais tarde (ex.: em janeiro do ano a seguir): passa-se a do primeiro ano dele
+            $anoM = max($ano, (int) ($m->data_contratada?->year ?? $ano));
+
+            if (StoreMaintenanceRecord::where('store_maintenance_id', $m->id)->where('ano', $anoM)->exists()) {
                 $resultado['feitas']++;
                 continue;
             }
-            if (self::pedidoAberto($m->id, $ano)) {
+            if (self::pedidoAberto($m->id, $anoM)) {
                 $resultado['ja_passadas']++;
                 continue;
             }
 
             $maquinas = $m->store?->machines()->whereNull('deleted_at')->orderBy('serial_number')->get() ?? collect();
             $descricao = __('Manutenção anual :ano (:mes)', [
-                'ano' => $ano,
-                'mes' => Str::ucfirst($m->dueDate($ano)->translatedFormat('F')),
+                'ano' => $anoM,
+                'mes' => Str::ucfirst($m->dueDate($anoM)->translatedFormat('F')),
             ]);
             if ($maquinas->isNotEmpty()) {
                 $descricao .= "\n" . __('Máquinas') . ': ' . $maquinas
@@ -73,7 +76,7 @@ class MaintenanceSync
                 'data_pedido' => today(),
                 'data_agendamento' => $dia,
                 'store_maintenance_id' => $m->id,
-                'manutencao_ano' => $ano,
+                'manutencao_ano' => $anoM,
             ]);
             $resultado['criados']++;
         }
