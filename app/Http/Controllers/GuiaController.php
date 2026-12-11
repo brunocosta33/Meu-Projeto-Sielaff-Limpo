@@ -114,6 +114,18 @@ class GuiaController extends Controller
         ]);
     }
 
+    /** A folha "Saída de stock" sozinha, para mostrar à fiscalização no telemóvel. */
+    public function folha(Guia $guia)
+    {
+        $this->podeVer($guia);
+        $guia->load(['tecnico', 'ficheiros']);
+
+        return view('backoffice.guias.folha', [
+            'guia' => $guia,
+            'linhas' => SaidasDeStockExcel::linhas($guia),
+        ]);
+    }
+
     /** Corrigir o código, a viatura ou as observações (só na guia aberta). */
     public function update(Request $request, Guia $guia)
     {

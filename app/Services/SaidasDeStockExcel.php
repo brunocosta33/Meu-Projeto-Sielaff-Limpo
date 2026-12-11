@@ -18,6 +18,16 @@ class SaidasDeStockExcel
 {
     public const MODELO = 'resources/modelos/imp002-saidas-stock.xlsx';
 
+    // O cabeçalho e o rodapé do impresso (iguais aos do Excel), para a folha que se mostra no site
+    public const EMPRESA = [
+        'Sielaff Portugal, Unipessoal Lda.',
+        'Avenida Monte Penedo Nr 64, 4475-364 Maia',
+        'NIF 518679896 - Telf. 220 179 337',
+        'info@sielaff.pt - www.sielaff.de',
+    ];
+    public const IMPRESSO = 'Imp - 002 de 01.06.2026';
+    public const LINHAS_DA_FOLHA = 39;
+
     // A grelha do impresso: da linha 4 à 42 (se não chegar, acrescentam-se linhas iguais antes do "Técnico")
     private const PRIMEIRA = 4;
     private const ULTIMA = 42;

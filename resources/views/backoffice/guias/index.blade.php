@@ -154,7 +154,7 @@
                     <div class="form-row">
                         <div class="form-group col-sm-7">
                             <label class="small mb-1">{{ __('Código da guia') }}</label>
-                            <input type="text" name="codigo" class="form-control" maxlength="60" required value="{{ old('codigo') }}" placeholder="GGT 31.32">
+                            <input type="text" name="codigo" id="gu-codigo" class="form-control" maxlength="60" required value="{{ old('codigo') }}" placeholder="GGT 31.32">
                             <small class="form-text text-muted">{{ __('Vai para o Excel, em «Doc. AT a que se refere».') }}</small>
                         </div>
                         <div class="form-group col-sm-5">
@@ -163,8 +163,8 @@
                         </div>
                     </div>
                     <div class="form-group">
-                        <label class="small mb-1">{{ __('PDF da guia') }}</label>
-                        <input type="file" name="pdfs[]" class="form-control-file" accept=".pdf,image/*" multiple required>
+                        <label class="small mb-1 d-block">{{ __('PDF da guia') }}</label>
+                        @include('backoffice.guias.partials.largar_pdf', ['obrigatorio' => true, 'codigo' => '#gu-codigo'])
                     </div>
                     <div class="form-group mb-0">
                         <label class="small mb-1">{{ __('Observações') }} <span class="text-muted">({{ __('opcional') }})</span></label>

@@ -229,6 +229,7 @@ Route::group(['middleware' => ['auth', 'restrictTechnicianAccess']], function ()
         Route::put('/{guia}', [GuiaController::class, 'update'])->name('update');
         Route::post('/{guia}/ficheiros', [GuiaController::class, 'addFiles'])->name('ficheiros.store');
         Route::get('/{guia}/excel', [GuiaController::class, 'excel'])->name('excel');
+        Route::get('/{guia}/folha', [GuiaController::class, 'folha'])->name('folha');
         Route::post('/{guia}/linhas', [GuiaController::class, 'addLine'])->name('linhas.store');
     });
     Route::get('backoffice/consumos/pecas', [ConsumoPecaController::class, 'pesquisar'])->name('backoffice.consumos.pecas');

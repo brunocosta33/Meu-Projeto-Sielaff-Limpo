@@ -30,6 +30,7 @@ class RestrictTechnicianAccess
         'backoffice.guias.show',
         'backoffice.guias.ficheiro',
         'backoffice.guias.excel',
+        'backoffice.guias.folha',
         'backoffice.guias.linhas.store',
         'backoffice.consumos.pecas',
         'backoffice.consumos.update',
