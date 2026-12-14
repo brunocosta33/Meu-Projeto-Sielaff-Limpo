@@ -56,7 +56,8 @@ class TechnicalRequestController extends Controller
         $isAdmin = $this->isAdmin();
         $technicians = $this->getAssignableTechnicians();
 
-        $query = TechnicalRequest::with(['store', 'machine', 'creator', 'editor', 'assignedTechnician', 'files'])
+        $query = TechnicalRequest::with(['store', 'machine', 'creator', 'editor', 'assignedTechnician', 'files', 'ultimaVisita'])
+            ->withCount('visitas')
             ->orderByRaw("FIELD(estado, 'pendente', 'agendado', 'aguarda_peca', 'concluido', 'cancelado')")
             ->orderBy('data_pedido', 'desc');
 
@@ -74,6 +75,8 @@ class TechnicalRequestController extends Controller
                 $q->where('origem', 'like', '%' . $term . '%')
                     ->orWhere('descricao_problema', 'like', '%' . $term . '%')
                     ->orWhere('observacoes', 'like', '%' . $term . '%')
+                    ->orWhere('os_cliente', 'like', '%' . $term . '%')
+                    ->orWhere('contacto_nome', 'like', '%' . $term . '%')
                     ->orWhereHas('assignedTechnician', function ($technicianQuery) use ($term) {
                         $technicianQuery->where('name', 'like', '%' . $term . '%')
                             ->orWhere('email', 'like', '%' . $term . '%');
@@ -138,8 +141,9 @@ class TechnicalRequestController extends Controller
         }
 
         // Totais por estado numa única contagem (sem carregar os pedidos e as relações)
+        // (só o estado e o total: a contagem das visitas acrescenta colunas que não podem entrar no GROUP BY)
         $counts = (clone $query)->reorder()->toBase()
-            ->selectRaw('estado, COUNT(*) as total')
+            ->select('estado')->selectRaw('COUNT(*) as total')
             ->groupBy('estado')
             ->pluck('total', 'estado');
         $stats = [
@@ -211,6 +215,7 @@ class TechnicalRequestController extends Controller
     public function show($id)
     {
         $request = TechnicalRequest::with([
+            'visitas.tecnico',
             'machine',
             'creator',
             'editor',
@@ -711,6 +716,9 @@ class TechnicalRequestController extends Controller
             'observacoes' => 'nullable|string',
             'tipo_avaria' => 'nullable|in:' . implode(',', array_keys(TechnicalRequest::TIPOS_AVARIA)),
             'estado_limpeza' => 'nullable|integer|between:1,5',
+            'os_cliente' => 'nullable|string|max:60',
+            'contacto_nome' => 'nullable|string|max:100',
+            'contacto_telefone' => 'nullable|string|max:40',
         ]);
 
         $validator->after(function ($validator) use ($request) {

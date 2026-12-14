@@ -181,6 +181,8 @@
                             <input type="text" name="origem" id="origem" value="{{ old('origem', $technicalRequest->origem ?? '') }}" class="form-control @error('origem') is-invalid @enderror" placeholder="{{ __('Ex: Loja, cliente, equipa técnica') }}" required>
                         </div>
 
+                        @include('backoffice.technical_requests.partials.os_contacto')
+
                         <div class="form-group mb-0">
                             <label for="tipo_servico">{{ __('Tipo de Serviço') }}</label>
                             <select name="tipo_servico" id="tipo_servico" class="form-control @error('tipo_servico') is-invalid @enderror" required>
@@ -198,6 +200,8 @@
                             <label class="font-weight-bold d-block">{{ __('Origem') }}</label>
                             <div class="text-muted">{{ $technicalRequest->origem ?? '—' }}</div>
                         </div>
+
+                        @include('backoffice.technical_requests.partials.os_contacto')
 
                         <div class="mb-0">
                             <label class="font-weight-bold d-block">{{ __('Tipo de Serviço') }}</label>
@@ -269,7 +273,16 @@
                                 </select>
                             </div>
                         </div>
-                        <div class="col-md-6"></div>
+                        <div class="col-md-6">
+                            @if($isEdit && !in_array($technicalRequest->estado, \App\Models\TechnicalRequest::ESTADOS_FECHADOS, true))
+                                <div class="form-group mb-3">
+                                    <label class="d-none d-md-block">&nbsp;</label>
+                                    <button type="button" class="btn btn-outline-warning btn-block" data-toggle="modal" data-target="#visita-modal">
+                                        <i class="fas fa-redo"></i> {{ __('Estive lá, falta voltar') }}
+                                    </button>
+                                </div>
+                            @endif
+                        </div>
                     </div>
 
                     @if($canManageAll)

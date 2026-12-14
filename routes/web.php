@@ -41,6 +41,7 @@ use App\Http\Controllers\ToolDeliveryController;
 use App\Http\Controllers\TechnicalRequestController;
 use App\Http\Controllers\GuiaController;
 use App\Http\Controllers\ConsumoPecaController;
+use App\Http\Controllers\VisitaPedidoController;
 use App\Http\Controllers\TechnicalScheduleController;
 use App\Http\Controllers\InstallationController;
 use App\Http\Controllers\TechnicianController;
@@ -234,6 +235,8 @@ Route::group(['middleware' => ['auth', 'restrictTechnicianAccess']], function ()
     });
     Route::get('backoffice/consumos/pecas', [ConsumoPecaController::class, 'pesquisar'])->name('backoffice.consumos.pecas');
     Route::post('backoffice/technical-requests/{id}/pecas', [ConsumoPecaController::class, 'adicionarAoPedido'])->name('backoffice.technical_requests.pecas.store');
+    // "Estive lá, falta voltar": a visita em que o pedido não ficou concluído
+    Route::post('backoffice/technical-requests/{id}/visitas', [VisitaPedidoController::class, 'store'])->name('backoffice.technical_requests.visitas.store');
     Route::patch('backoffice/consumos/{consumo}', [ConsumoPecaController::class, 'atualizar'])->name('backoffice.consumos.update');
     Route::delete('backoffice/consumos/{consumo}', [ConsumoPecaController::class, 'apagar'])->name('backoffice.consumos.destroy');
 

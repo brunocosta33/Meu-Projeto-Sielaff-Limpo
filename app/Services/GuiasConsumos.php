@@ -43,8 +43,10 @@ class GuiasConsumos
                     ->orWhereIn('guia_id', (clone $abertas)->where('user_id', '!=', (int) $pedido->assigned_technician_id)->select('id')))
                 ->update(['guia_id' => $guia?->id]);
         } else {
-            // Reaberto (ou cancelado): saem da guia aberta; numa guia fechada ficam, que o Excel dela está gravado
+            // Reaberto (ou cancelado): saem da guia aberta; numa guia fechada ficam, que o Excel dela está gravado.
+            // As gastas numa visita (têm a data da visita) também ficam: saíram do stock nesse dia.
             ConsumoPeca::where('technical_request_id', $pedido->id)
+                ->whereNull('data')
                 ->whereIn('guia_id', (clone $abertas)->select('id'))
                 ->update(['guia_id' => null]);
         }
@@ -56,6 +58,23 @@ class GuiasConsumos
         return $pedido->estado === 'concluido'
             ? Guia::abertaDe($pedido->assigned_technician_id)?->id
             : null;
+    }
+
+    /**
+     * Uma visita sem concluir: as peças do pedido que ainda não estão em nenhuma guia foram gastas nessa visita.
+     * Ficam com a data da visita, a loja e o técnico, e entram já na guia aberta dele (se houver).
+     */
+    public static function aoRegistarVisita(TechnicalRequest $pedido, int $tecnicoId, \DateTimeInterface $quando): void
+    {
+        ConsumoPeca::where('technical_request_id', $pedido->id)
+            ->whereNull('guia_id')
+            ->whereNull('data')
+            ->update([
+                'data' => $quando,
+                'store_id' => $pedido->store_id,
+                'user_id' => $tecnicoId,
+                'guia_id' => Guia::abertaDe($tecnicoId)?->id,
+            ]);
     }
 
     /** Guia nova para um técnico: fecha a que estava aberta e traz as peças dele que estavam sem guia. */
@@ -71,11 +90,12 @@ class GuiasConsumos
                 self::guardarFicheiro($guia, $pdf);
             }
 
+            // As dele que ainda não estavam em nenhuma guia: de pedidos concluídos, de visitas e as postas à mão
             ConsumoPeca::whereNull('guia_id')
                 ->where(fn ($q) => $q
                     ->whereIn('technical_request_id', TechnicalRequest::where('estado', 'concluido')
                         ->where('assigned_technician_id', $guia->user_id)->select('id'))
-                    ->orWhere(fn ($m) => $m->whereNull('technical_request_id')->where('user_id', $guia->user_id)))
+                    ->orWhere(fn ($m) => $m->whereNotNull('data')->where('user_id', $guia->user_id)))
                 ->update(['guia_id' => $guia->id]);
 
             return $guia;

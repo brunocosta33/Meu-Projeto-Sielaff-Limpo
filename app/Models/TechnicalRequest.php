@@ -34,6 +34,9 @@ class TechnicalRequest extends Model
         'manutencao_ano',
         'tipo_avaria',
         'estado_limpeza',
+        'os_cliente',
+        'contacto_nome',
+        'contacto_telefone',
     ];
 
     /**
@@ -177,6 +180,17 @@ class TechnicalRequest extends Model
     public function machines()
     {
         return $this->hasMany(TechnicalRequestMachine::class, 'technical_request_id');
+    }
+
+    /** As visitas em que não ficou concluído (o técnico esteve lá e tem de voltar). */
+    public function visitas()
+    {
+        return $this->hasMany(VisitaPedido::class, 'technical_request_id')->orderBy('data')->orderBy('id');
+    }
+
+    public function ultimaVisita()
+    {
+        return $this->hasOne(VisitaPedido::class, 'technical_request_id')->latestOfMany('data');
     }
 
     /** As peças gastas neste pedido (só registo: não mexe no stock). */

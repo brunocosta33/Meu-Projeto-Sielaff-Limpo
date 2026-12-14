@@ -21,6 +21,10 @@
         @include('backoffice.technical_requests.partials.form')
         {!! Form::close() !!}
 
+        @if(!in_array($technicalRequest->estado, \App\Models\TechnicalRequest::ESTADOS_FECHADOS, true))
+            @include('backoffice.technical_requests.partials.visita_modal', ['pedido' => $technicalRequest])
+        @endif
+
         @foreach($technicalRequest->files as $file)
             <form id="technical-request-file-delete-{{ $file->id }}" method="POST" action="{{ route('backoffice.technical_requests.files.delete', $file->id) }}" class="d-none">
                 @csrf

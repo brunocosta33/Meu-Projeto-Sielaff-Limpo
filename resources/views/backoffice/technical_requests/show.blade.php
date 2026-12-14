@@ -550,6 +550,11 @@
                                 <i class="fa fa-edit"></i> {{ __('Editar') }}
                             </a>
                         @endif
+                        @if(($canManageAll || (int) $request->assigned_technician_id === (int) auth()->id()) && !in_array($request->estado, \App\Models\TechnicalRequest::ESTADOS_FECHADOS, true))
+                            <button type="button" class="btn btn-outline-warning mr-2" data-toggle="modal" data-target="#visita-modal">
+                                <i class="fas fa-redo"></i> {{ __('Estive lá, falta voltar') }}
+                            </button>
+                        @endif
                         <a href="{{ $backRoute }}" class="btn btn-outline-secondary">
                             <i class="fa fa-arrow-left"></i> {{ __('Voltar') }}
                         </a>
@@ -642,6 +647,23 @@
                                 <div class="technical-request-field-label">{{ __('Origem') }}</div>
                                 <div class="technical-request-field-value">{{ $request->origem ?: '—' }}</div>
                             </div>
+                            @if($request->os_cliente)
+                                <div class="technical-request-field">
+                                    <div class="technical-request-field-label">{{ __('Nº da OS do cliente') }}</div>
+                                    <div class="technical-request-field-value">{{ $request->os_cliente }}</div>
+                                </div>
+                            @endif
+                            @if($request->contacto_nome || $request->contacto_telefone)
+                                <div class="technical-request-field">
+                                    <div class="technical-request-field-label">{{ __('Contacto na loja') }}</div>
+                                    <div class="technical-request-field-value">
+                                        {{ $request->contacto_nome }}
+                                        @if($request->contacto_telefone)
+                                            @if($request->contacto_nome) · @endif<a href="tel:{{ preg_replace('/[^0-9+]/', '', $request->contacto_telefone) }}"><i class="fas fa-phone-alt"></i> {{ $request->contacto_telefone }}</a>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endif
                             <div class="technical-request-field">
                                 <div class="technical-request-field-label">{{ $request->assignedPersonTypeLabel() }} {{ __('atribuído') }}</div>
                                 <div class="technical-request-field-value">{{ $request->assignedPersonLabel() }}</div>
@@ -793,6 +815,7 @@
                             </div>
                         </div>
                     </div>
+                    @include('backoffice.technical_requests.partials.visitas_lista', ['pedido' => $request])
                     <div class="col-12 mt-3" id="pecas">
                         <div class="technical-request-info-card text-card">
                             <div class="technical-request-info-header">
@@ -851,4 +874,7 @@
         </div>
     </div>
 </div>
+@if(($canManageAll || (int) $request->assigned_technician_id === (int) auth()->id()) && !in_array($request->estado, \App\Models\TechnicalRequest::ESTADOS_FECHADOS, true))
+    @include('backoffice.technical_requests.partials.visita_modal', ['pedido' => $request])
+@endif
 @endsection

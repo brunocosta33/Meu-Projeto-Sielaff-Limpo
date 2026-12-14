@@ -1899,6 +1899,12 @@
                                     <div class="hotline-section-label">{{ __('Dados') }}</div>
                                     <div class="hotline-meta-stack">
                                         <span class="hotline-meta"><i class="fa fa-user-circle"></i> {{ $request->origem ?: '—' }}</span>
+                                        @if($request->os_cliente)<span class="hotline-meta" title="{{ __('Nº da OS do cliente') }}"><i class="fa fa-file-alt"></i> OS {{ $request->os_cliente }}</span>@endif
+                                        @if($request->visitas_count)
+                                            <span class="hotline-meta" style="background: #fef3c7; color: #92400e; border-color: #fcd34d" title="{{ __('Visitas sem concluir') }}">
+                                                <i class="fa fa-redo"></i> {{ trans_choice('{1} :n visita|[2,*] :n visitas', $request->visitas_count, ['n' => $request->visitas_count]) }}@if($request->ultimaVisita) · {{ $request->ultimaVisita->motivoLabel() }}@endif
+                                            </span>
+                                        @endif
                                         <span class="hotline-meta"><i class="fa fa-hashtag"></i> {{ $request->machine->serial_number ?? '—' }}</span>
                                         <span class="hotline-meta"><i class="fa fa-server"></i> {{ $request->machine->descricao ?? '—' }}</span>
                                     </div>

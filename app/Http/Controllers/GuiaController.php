@@ -64,7 +64,7 @@ class GuiaController extends Controller
         return ConsumoPeca::whereNull('guia_id')
             ->with(['pedido.store', 'pedido.assignedTechnician', 'loja'])
             ->get()
-            ->filter(fn ($c) => $c->technical_request_id ? $c->pedido?->estado === 'concluido' : true)
+            ->filter(fn ($c) => $c->data || !$c->technical_request_id || $c->pedido?->estado === 'concluido')
             ->values();
     }
 

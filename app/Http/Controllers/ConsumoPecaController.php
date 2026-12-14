@@ -70,8 +70,8 @@ class ConsumoPecaController extends Controller
         ]);
         $item = Item::findOrFail($dados['item_id']);
 
-        // A mesma peça outra vez soma à linha que já lá está (se ainda se puder mexer)
-        $existente = $pedido->consumos()->where('item_id', $item->id)->get()->first(fn ($c) => $c->editavel());
+        // A mesma peça outra vez soma à linha que já lá está (se ainda se puder mexer e não for de uma visita anterior)
+        $existente = $pedido->consumos()->where('item_id', $item->id)->get()->first(fn ($c) => $c->editavel() && !$c->data);
         if ($existente) {
             $existente->update(['quantidade' => $existente->quantidade + $dados['quantidade'], 'updated_by' => auth()->id()]);
         } else {

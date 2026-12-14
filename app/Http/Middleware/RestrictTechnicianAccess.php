@@ -36,6 +36,7 @@ class RestrictTechnicianAccess
         'backoffice.consumos.update',
         'backoffice.consumos.destroy',
         'backoffice.technical_requests.pecas.store',
+        'backoffice.technical_requests.visitas.store',
         'backoffice.hr.hotline.index',
         'backoffice.hr.piquete.index',
         'backoffice.hr.team.index',
