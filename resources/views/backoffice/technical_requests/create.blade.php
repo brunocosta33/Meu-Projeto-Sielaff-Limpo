@@ -12,10 +12,10 @@
 <div class="row">@include('flash::message')</div>
 
 <div class="row">
-    <div class="col-12">
+    <div class="col-xl-10">
         {!! Form::open(['route' => ['backoffice.technical_requests.store'], 'files' => true]) !!}
         {{ csrf_field() }}
-        @include('backoffice.technical_requests.partials.form_escritorio')
+        @include('backoffice.technical_requests.partials.form')
         {!! Form::close() !!}
     </div>
 </div>

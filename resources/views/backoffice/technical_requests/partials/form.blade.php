@@ -177,8 +177,16 @@
 
                     @if($canManageAll)
                         <div class="form-group mb-3">
-                            <label for="origem">{{ __('Origem') }}</label>
-                            <input type="text" name="origem" id="origem" value="{{ old('origem', $technicalRequest->origem ?? '') }}" class="form-control @error('origem') is-invalid @enderror" placeholder="{{ __('Ex: Loja, cliente, equipa técnica') }}" required>
+                            <label for="origem">{{ __('Origem') }} <span class="text-muted font-weight-normal">({{ __('por onde chegou o pedido') }})</span></label>
+                            {{-- Lista de canais; um pedido antigo com outro texto (às vezes o nome de quem ligou) mantém-no --}}
+                            <select name="origem" id="origem" class="form-control @error('origem') is-invalid @enderror" required>
+                                @foreach(\App\Models\TechnicalRequest::ORIGENS as $valorOrigem => $rotuloOrigem)
+                                    <option value="{{ $valorOrigem }}" @selected(old('origem', $technicalRequest->origem ?? 'Hotline') === $valorOrigem)>{{ __($rotuloOrigem) }}</option>
+                                @endforeach
+                                @if(old('origem', $technicalRequest->origem ?? null) && !array_key_exists(old('origem', $technicalRequest->origem ?? null), \App\Models\TechnicalRequest::ORIGENS))
+                                    <option value="{{ old('origem', $technicalRequest->origem) }}" selected>{{ old('origem', $technicalRequest->origem) }}</option>
+                                @endif
+                            </select>
                         </div>
 
                         @include('backoffice.technical_requests.partials.os_contacto')

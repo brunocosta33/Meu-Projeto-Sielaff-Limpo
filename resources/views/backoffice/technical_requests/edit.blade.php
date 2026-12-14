@@ -12,14 +12,13 @@
 <div class="row">@include('flash::message')</div>
 
 <div class="row">
-    <div class="{{ ($canManageAll ?? false) ? 'col-12' : 'col-xl-10' }}">
+    <div class="col-xl-10">
         {!! Form::model($technicalRequest, ['route' => ['backoffice.technical_requests.update', $technicalRequest->id], 'method' => 'PUT', 'files' => true]) !!}
         {{ csrf_field() }}
         @if(request('return_url'))
             <input type="hidden" name="return_url" value="{{ request('return_url') }}">
         @endif
-        {{-- O escritório tem o formulário novo (passos); o técnico mantém o dele --}}
-        @include(($canManageAll ?? false) ? 'backoffice.technical_requests.partials.form_escritorio' : 'backoffice.technical_requests.partials.form')
+        @include('backoffice.technical_requests.partials.form')
         {!! Form::close() !!}
 
         @if(!in_array($technicalRequest->estado, \App\Models\TechnicalRequest::ESTADOS_FECHADOS, true))
