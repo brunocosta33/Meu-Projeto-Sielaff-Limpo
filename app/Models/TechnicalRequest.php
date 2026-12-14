@@ -60,6 +60,19 @@ class TechnicalRequest extends Model
         'outro' => 'Outro',
     ];
 
+    /**
+     * Por onde chegou o pedido (a "Origem"). Guarda-se o texto; os pedidos antigos podem ter outro
+     * (às vezes o nome de quem ligou), que se mantém. A pessoa fica no contacto na loja.
+     */
+    public const ORIGENS = [
+        'Hotline' => 'Hotline (telefone)',
+        'Email' => 'Email',
+        'Portal do cliente' => 'Portal do cliente',
+        'Técnico no local' => 'Técnico no local',
+        'Manutenções anuais' => 'Manutenção anual',
+        'Outro' => 'Outro',
+    ];
+
     /** O estado de limpeza da máquina ao fechar o pedido, de 1 (muito mau) a 5 (muito bom). Opcional. */
     public const ESTADOS_LIMPEZA = [
         1 => 'Muito mau',
