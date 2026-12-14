@@ -57,6 +57,13 @@ use App\Models\Base;
                 <span class="hidden-sm-down">{{ __('A Minha Guia') }}</span>
             </a>
         </li>
+        <li>
+            <a href="{{ route('backoffice.minha_viatura.index') }}">
+                <i class="fas fa-car me-2"></i>
+                <span class="hidden-sm-down">{{ __('A Minha Viatura') }}</span>
+                @if(\App\Models\Viatura::faltaRegistoDoMes(Auth::id()))<span class="badge badge-pill badge-danger ml-1" title="{{ __('Falta o registo deste mês') }}">!</span>@endif
+            </a>
+        </li>
         @else
         <li>
             <a href="{{ route('backoffice.index') }}" class="collapsed" data-parent="#sidebar">
@@ -141,6 +148,7 @@ use App\Models\Base;
                 <li><a href="{{ route('backoffice.technical_requests.technicians') }}"><i class="fas fa-users me-2"></i>{{ __('Pedidos por Responsável') }}</a></li>
                 <li><a href="{{ route('backoffice.technical_requests.week') }}"><i class="fas fa-calendar-week me-2"></i>{{ __('Semana dos Técnicos') }}</a></li>
                 <li><a href="{{ route('backoffice.maintenances.index') }}"><i class="fas fa-clipboard-check me-2"></i>{{ __('Manutenções Anuais') }}</a></li>
+                <li><a href="{{ route('backoffice.viaturas.index') }}"><i class="fas fa-car me-2"></i>{{ __('Viaturas') }}</a></li>
                 @if(\App\Services\HrAccess::canManageWarranty(Auth::user()))
                     <li><a href="{{ route('backoffice.warranty.index') }}"><i class="fas fa-file-invoice-dollar me-2"></i>{{ __('Fora da Garantia') }}</a></li>
                 @endif

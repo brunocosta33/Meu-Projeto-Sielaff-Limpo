@@ -90,8 +90,8 @@ class PdfFotografias
     }
 
     /**
-     * O PDF: na primeira página o logótipo, o título, as linhas (a primeira em destaque) e os avisos;
-     * nas seguintes, uma linha curta no topo. Duas fotografias por página e "Página n de total" em baixo.
+     * O PDF de uma só secção: na primeira página o logótipo, o título, as linhas (a primeira em destaque)
+     * e os avisos; nas seguintes, uma linha curta no topo. Duas fotografias por página e "Página n de total" em baixo.
      *
      * @param string[] $linhas   por baixo do título
      * @param string $topo       a linha do topo das páginas seguintes
@@ -101,6 +101,17 @@ class PdfFotografias
      * @param string $paginaDe   ex.: "Página :n de :total"
      */
     public static function gerar(string $titulo, array $linhas, string $topo, array $imagens, ?array $logo = null, array $avisos = [], string $paginaDe = ':n / :total'): string
+    {
+        return self::gerarSeccoes([compact('titulo', 'linhas', 'topo', 'imagens', 'avisos')], $logo, $paginaDe);
+    }
+
+    /**
+     * Várias secções no mesmo PDF (ex.: uma viatura por página): cada secção começa numa página nova,
+     * com o logótipo, o título, as linhas e os avisos; a numeração das páginas é a do ficheiro todo.
+     *
+     * @param array[] $seccoes  cada uma com titulo, linhas, topo, imagens e avisos (como em gerar())
+     */
+    public static function gerarSeccoes(array $seccoes, ?array $logo = null, string $paginaDe = ':n / :total'): string
     {
         $W = self::LARGURA;
         $H = self::ALTURA;
@@ -124,16 +135,23 @@ class PdfFotografias
         $novo('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'); // F2
         $logoId = $logo ? $imagemPdf($logo) : null;
 
-        $grupos = array_chunk(array_values($imagens), 2) ?: [[]];
-        $total = count($grupos);
+        // As páginas de todas as secções, pela ordem: cada secção tem pelo menos uma
+        $folhas = [];
+        foreach (array_values($seccoes) as $seccao) {
+            foreach (array_chunk(array_values($seccao['imagens'] ?? []), 2) ?: [[]] as $p => $doGrupo) {
+                $folhas[] = ['seccao' => $seccao, 'primeira' => $p === 0, 'imagens' => $doGrupo];
+            }
+        }
+        $total = count($folhas);
         $paginas = [];
 
-        foreach ($grupos as $p => $doGrupo) {
+        foreach ($folhas as $n => $folha) {
+            $seccao = $folha['seccao'];
             $c = '';
             $usadas = [];
             $topoY = $H - $M;
 
-            if ($p === 0) {
+            if ($folha['primeira']) {
                 $larguraTexto = $larguraUtil;
                 if ($logoId) {
                     $lh = 34;
@@ -148,20 +166,20 @@ class PdfFotografias
                 }
 
                 $y = $topoY - 17;
-                $c .= self::texto($M, $y, $titulo, 2, 17, '0.11 0.15 0.22', $larguraTexto);
-                foreach (array_values($linhas) as $k => $linha) {
+                $c .= self::texto($M, $y, $seccao['titulo'] ?? '', 2, 17, '0.11 0.15 0.22', $larguraTexto);
+                foreach (array_values($seccao['linhas'] ?? []) as $k => $linha) {
                     $y -= $k === 0 ? 20 : 14;
                     $c .= $k === 0
                         ? self::texto($M, $y, $linha, 2, 11, '0.20 0.25 0.33', $larguraTexto)
                         : self::texto($M, $y, $linha, 1, 9.5, '0.39 0.45 0.53', $larguraUtil);
                 }
-                foreach ($avisos as $aviso) {
+                foreach ($seccao['avisos'] ?? [] as $aviso) {
                     $y -= 14;
                     $c .= self::texto($M, $y, $aviso, 1, 9, '0.72 0.16 0.12', $larguraUtil);
                 }
                 $linhaY = min($y, $topoY - 40) - 12;
             } else {
-                $c .= self::texto($M, $topoY - 9, $topo, 1, 8.5, '0.45 0.50 0.58', $larguraUtil);
+                $c .= self::texto($M, $topoY - 9, $seccao['topo'] ?? '', 1, 8.5, '0.45 0.50 0.58', $larguraUtil);
                 $linhaY = $topoY - 18;
             }
             $c .= sprintf("q 0.86 0.89 0.93 RG 0.8 w %.2F %.2F m %.2F %.2F l S Q\n", $M, $linhaY, $W - $M, $linhaY);
@@ -171,7 +189,7 @@ class PdfFotografias
             $baixo = 46;
             $intervalo = 14;
             $alturaEspaco = ($cima - $baixo - $intervalo) / 2;
-            foreach ($doGrupo as $k => $img) {
+            foreach ($folha['imagens'] as $k => $img) {
                 $id = $imagemPdf($img);
                 $usadas['Im' . $id] = $id;
                 $escala = min($larguraUtil / $img['w'], $alturaEspaco / $img['h']);
@@ -183,7 +201,7 @@ class PdfFotografias
                 $c .= sprintf("q 0.85 0.88 0.92 RG 0.6 w %.2F %.2F %.2F %.2F re S Q\n", $x, $y, $w, $h);
             }
 
-            $rodape = str_replace([':n', ':total'], [(string) ($p + 1), (string) $total], $paginaDe);
+            $rodape = str_replace([':n', ':total'], [(string) ($n + 1), (string) $total], $paginaDe);
             $c .= self::texto($W - $M - self::largura($rodape, 8), 24, $rodape, 1, 8, '0.55 0.60 0.67');
 
             $conteudo = $novo(sprintf("<< /Length %d >>\nstream\n", strlen($c)) . $c . "\nendstream");
@@ -198,9 +216,10 @@ class PdfFotografias
         }
 
         $objetos[1] = sprintf('<< /Type /Pages /Kids [%s] /Count %d >>', implode(' ', array_map(fn ($id) => "$id 0 R", $paginas)), count($paginas));
+        $primeira = $seccoes[array_key_first($seccoes)] ?? [];
         $info = $novo(sprintf(
             '<< /Title <FEFF%s> /Producer (Sielaff) /CreationDate (D:%s) >>',
-            strtoupper(bin2hex(mb_convert_encoding(trim($titulo . ' - ' . $topo, ' -'), 'UTF-16BE', 'UTF-8'))),
+            strtoupper(bin2hex(mb_convert_encoding(trim(($primeira['titulo'] ?? '') . ' - ' . ($primeira['topo'] ?? ''), ' -'), 'UTF-16BE', 'UTF-8'))),
             date('YmdHis')
         ));
 

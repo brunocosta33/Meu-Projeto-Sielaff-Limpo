@@ -42,6 +42,8 @@ use App\Http\Controllers\TechnicalRequestController;
 use App\Http\Controllers\GuiaController;
 use App\Http\Controllers\ConsumoPecaController;
 use App\Http\Controllers\VisitaPedidoController;
+use App\Http\Controllers\ViaturaController;
+use App\Http\Controllers\MinhaViaturaController;
 use App\Http\Controllers\TechnicalScheduleController;
 use App\Http\Controllers\InstallationController;
 use App\Http\Controllers\TechnicianController;
@@ -237,6 +239,18 @@ Route::group(['middleware' => ['auth', 'restrictTechnicianAccess']], function ()
     Route::post('backoffice/technical-requests/{id}/pecas', [ConsumoPecaController::class, 'adicionarAoPedido'])->name('backoffice.technical_requests.pecas.store');
     // "Estive lá, falta voltar": a visita em que o pedido não ficou concluído
     Route::post('backoffice/technical-requests/{id}/visitas', [VisitaPedidoController::class, 'store'])->name('backoffice.technical_requests.visitas.store');
+    // Viaturas: os quilómetros e a checklist de cada mês (o técnico em "A Minha Viatura", o escritório em "Viaturas")
+    Route::get('backoffice/minha-viatura', [MinhaViaturaController::class, 'index'])->name('backoffice.minha_viatura.index');
+    Route::post('backoffice/minha-viatura/{viatura}', [MinhaViaturaController::class, 'store'])->name('backoffice.minha_viatura.store');
+    Route::delete('backoffice/minha-viatura/foto/{foto}', [MinhaViaturaController::class, 'apagarFoto'])->name('backoffice.minha_viatura.foto.delete');
+    Route::get('backoffice/viaturas/foto/{foto}', [MinhaViaturaController::class, 'foto'])->name('backoffice.viaturas.foto');
+    Route::get('backoffice/viaturas/registo/{registo}/conta-km', [MinhaViaturaController::class, 'fotoKm'])->name('backoffice.viaturas.foto_km');
+    Route::get('backoffice/viaturas/registo/{registo}/pdf', [ViaturaController::class, 'pdf'])->name('backoffice.viaturas.registo.pdf');
+    Route::get('backoffice/viaturas/pdf-mes', [ViaturaController::class, 'pdfMes'])->name('backoffice.viaturas.pdf_mes');
+    Route::get('backoffice/viaturas', [ViaturaController::class, 'index'])->name('backoffice.viaturas.index');
+    Route::post('backoffice/viaturas', [ViaturaController::class, 'store'])->name('backoffice.viaturas.store');
+    Route::put('backoffice/viaturas/{viatura}', [ViaturaController::class, 'update'])->name('backoffice.viaturas.update');
+    Route::get('backoffice/viaturas/{viatura}/historico', [ViaturaController::class, 'historico'])->name('backoffice.viaturas.historico');
     Route::patch('backoffice/consumos/{consumo}', [ConsumoPecaController::class, 'atualizar'])->name('backoffice.consumos.update');
     Route::delete('backoffice/consumos/{consumo}', [ConsumoPecaController::class, 'apagar'])->name('backoffice.consumos.destroy');
 
