@@ -108,6 +108,13 @@ class TechnicalRequestController extends Controller
             $query->where('tipo_servico', $request->tipo_servico);
         }
 
+        // Categoria do problema ("sem": os que ainda não têm categoria)
+        if ($request->filled('tipo_avaria')) {
+            $request->tipo_avaria === 'sem'
+                ? $query->whereNull('tipo_avaria')
+                : $query->where('tipo_avaria', $request->tipo_avaria);
+        }
+
         if ($isAdmin && $request->filled('assigned_technician_id')) {
             if ($request->assigned_technician_id === 'unassigned') {
                 $query->whereNull('assigned_technician_id');
@@ -297,6 +304,8 @@ class TechnicalRequestController extends Controller
                 'data_agendamento' => 'nullable|required_if:estado,agendado|date',
                 'data_resolucao' => 'nullable|required_if:estado,concluido|date',
                 'observacoes' => 'nullable|string',
+                'tipo_avaria' => 'nullable|in:' . implode(',', array_keys(TechnicalRequest::TIPOS_AVARIA)),
+                'estado_limpeza' => 'nullable|integer|between:1,5',
             ]);
 
             $data['updated_by'] = auth()->id();
@@ -366,6 +375,7 @@ class TechnicalRequestController extends Controller
                 'prioridade',
                 'zona',
                 'tipo_servico',
+                'tipo_avaria',
                 'assigned_technician_id',
                 'open_only',
                 'mes',
@@ -699,6 +709,8 @@ class TechnicalRequestController extends Controller
             'data_agendamento' => 'nullable|date',
             'data_resolucao' => 'nullable|date',
             'observacoes' => 'nullable|string',
+            'tipo_avaria' => 'nullable|in:' . implode(',', array_keys(TechnicalRequest::TIPOS_AVARIA)),
+            'estado_limpeza' => 'nullable|integer|between:1,5',
         ]);
 
         $validator->after(function ($validator) use ($request) {

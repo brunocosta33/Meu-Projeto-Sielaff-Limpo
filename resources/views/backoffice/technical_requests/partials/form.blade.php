@@ -294,6 +294,7 @@
                             <input type="datetime-local" name="data_resolucao" id="data_resolucao" min="{{ old('data_pedido', isset($technicalRequest) && $technicalRequest->data_pedido ? \Carbon\Carbon::parse($technicalRequest->data_pedido)->format('Y-m-d') : now()->format('Y-m-d')) }}T00:00" data-min-date="{{ old('data_pedido', isset($technicalRequest) && $technicalRequest->data_pedido ? \Carbon\Carbon::parse($technicalRequest->data_pedido)->format('Y-m-d') : now()->format('Y-m-d')) }}" value="{{ old('data_resolucao', isset($technicalRequest) && $technicalRequest->data_resolucao ? \Carbon\Carbon::parse($technicalRequest->data_resolucao)->format('Y-m-d\TH:i') : '') }}" class="form-control @error('data_resolucao') is-invalid @enderror">
                             <small class="text-muted">{{ __('Preencha quando o pedido estiver concluído, com data e hora.') }}</small>
                         </div>
+                        @include('backoffice.technical_requests.partials.fecho_campos')
                     @else
                         <div class="row">
                             <div class="col-md-6">
@@ -316,6 +317,7 @@
                             <input type="datetime-local" name="data_resolucao" id="data_resolucao" min="{{ isset($technicalRequest) && $technicalRequest->data_pedido ? \Carbon\Carbon::parse($technicalRequest->data_pedido)->format('Y-m-d') : now()->format('Y-m-d') }}T00:00" data-min-date="{{ isset($technicalRequest) && $technicalRequest->data_pedido ? \Carbon\Carbon::parse($technicalRequest->data_pedido)->format('Y-m-d') : now()->format('Y-m-d') }}" value="{{ old('data_resolucao', isset($technicalRequest) && $technicalRequest->data_resolucao ? \Carbon\Carbon::parse($technicalRequest->data_resolucao)->format('Y-m-d\TH:i') : '') }}" class="form-control @error('data_resolucao') is-invalid @enderror">
                             <small class="text-muted">{{ __('Preencha quando o pedido estiver concluído, com data e hora.') }}</small>
                         </div>
+                        @include('backoffice.technical_requests.partials.fecho_campos')
                     @endif
                 </div>
             </div>
@@ -332,6 +334,8 @@
                             <textarea name="descricao_problema" id="descricao_problema" class="form-control @error('descricao_problema') is-invalid @enderror" rows="4" placeholder="{{ __('Explique o problema de forma curta e objetiva.') }}">{{ old('descricao_problema', $technicalRequest->descricao_problema ?? '') }}</textarea>
                         </div>
 
+                        @include('backoffice.technical_requests.partials.categoria_campo')
+
                         <div class="form-group mb-0">
                             <label for="observacoes">{{ __('Observações internas') }}</label>
                             <textarea name="observacoes" id="observacoes" class="form-control @error('observacoes') is-invalid @enderror" rows="3" placeholder="{{ __('Informação adicional, peças em falta, contacto efetuado, etc.') }}">{{ old('observacoes', $technicalRequest->observacoes ?? '') }}</textarea>
@@ -341,6 +345,8 @@
                             <label class="font-weight-bold d-block">{{ __('Descrição do Problema') }}</label>
                             <div class="text-muted">{{ $technicalRequest->descricao_problema ?: '—' }}</div>
                         </div>
+
+                        @include('backoffice.technical_requests.partials.categoria_campo')
 
                         <div class="mb-0">
                             <label class="font-weight-bold d-block">{{ __('Observações internas') }}</label>

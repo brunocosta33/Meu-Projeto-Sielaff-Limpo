@@ -750,6 +750,24 @@
                                 @endif
                                 </div>
                             </div>
+                            <div class="technical-request-field">
+                                <div class="technical-request-field-label">{{ __('Categoria') }}</div>
+                                <div class="technical-request-field-value">
+                                    {{ $request->tipo_avaria ? __(\App\Models\TechnicalRequest::TIPOS_AVARIA[$request->tipo_avaria] ?? $request->tipo_avaria) : '—' }}
+                                </div>
+                            </div>
+                            @if($request->estado === 'concluido' || $request->estado_limpeza)
+                                <div class="technical-request-field">
+                                    <div class="technical-request-field-label">{{ __('Estado de limpeza') }}</div>
+                                    <div class="technical-request-field-value">
+                                        @if($request->estado_limpeza)
+                                            @include('backoffice.technical_requests.partials.limpeza', ['nivel' => (int) $request->estado_limpeza])
+                                        @else
+                                            —
+                                        @endif
+                                    </div>
+                                </div>
+                            @endif
                             </div>
                         </div>
                     </div>

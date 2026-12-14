@@ -32,12 +32,45 @@ class TechnicalRequest extends Model
         'data_agendamento', 
         'store_maintenance_id',
         'manutencao_ano',
+        'tipo_avaria',
+        'estado_limpeza',
+    ];
+
+    /**
+     * A categoria do problema, para se poder analisar os pedidos: escolhe-se ao abrir o pedido
+     * e o técnico confirma ou corrige ao fechar. Opcional.
+     */
+    public const TIPOS_AVARIA = [
+        'reconhecimento' => 'Reconhecimento (scanner, garrafas ou latas rejeitadas)',
+        'encravamento' => 'Encravamento / bloqueio',
+        'compactador' => 'Compactador',
+        'contentores' => 'Contentores / sorter',
+        'sensores' => 'Sensores / circuito de segurança',
+        'impressora' => 'Impressora / talões',
+        'comunicacao' => 'Comunicação / offline',
+        'software' => 'Software / configuração',
+        'eletrica' => 'Elétrica / eletrónica (não liga, placas)',
+        'porta' => 'Porta / fechadura',
+        'limpeza' => 'Limpeza / sujidade',
+        'mau_uso' => 'Mau uso / vandalismo',
+        'sem_avaria' => 'Sem avaria encontrada',
+        'outro' => 'Outro',
+    ];
+
+    /** O estado de limpeza da máquina ao fechar o pedido, de 1 (muito mau) a 5 (muito bom). Opcional. */
+    public const ESTADOS_LIMPEZA = [
+        1 => 'Muito mau',
+        2 => 'Mau',
+        3 => 'Normal',
+        4 => 'Bom',
+        5 => 'Muito bom',
     ];
 
     protected $casts = [
         'data_pedido' => 'date',
         'data_resolucao' => 'datetime',
         'data_agendamento' => 'datetime',
+        'estado_limpeza' => 'integer',
     ];
 
     public function store()

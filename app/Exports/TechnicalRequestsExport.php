@@ -67,18 +67,18 @@ class TechnicalRequestsExport implements FromCollection, WithHeadings, WithEvent
 
     protected function colunasCentradas(): array
     {
-        return ['A', 'B', 'C', 'F', 'G', 'L', 'M', 'O', 'P'];
+        return ['A', 'B', 'C', 'F', 'G', 'L', 'M', 'O', 'P', 'S'];
     }
 
     protected function colunasLargas(): array
     {
-        return ['D', 'G', 'H', 'K', 'Q'];
+        return ['D', 'G', 'H', 'K', 'Q', 'R'];
     }
 
     public function columnWidths(): array
     {
         return ['A' => 8, 'B' => 12, 'C' => 12, 'D' => 30, 'E' => 16, 'F' => 10, 'G' => 18, 'H' => 22,
-            'I' => 20, 'J' => 16, 'K' => 48, 'L' => 12, 'M' => 15, 'N' => 20, 'O' => 17, 'P' => 17, 'Q' => 40];
+            'I' => 20, 'J' => 16, 'K' => 48, 'L' => 12, 'M' => 15, 'N' => 20, 'O' => 17, 'P' => 17, 'Q' => 40, 'R' => 26, 'S' => 11];
     }
 
     public function columnFormats(): array
@@ -144,6 +144,12 @@ class TechnicalRequestsExport implements FromCollection, WithHeadings, WithEvent
 
         if (!empty($this->filters['tipo_servico'])) {
             $query->where('tipo_servico', $this->filters['tipo_servico']);
+        }
+
+        if (!empty($this->filters['tipo_avaria'])) {
+            $this->filters['tipo_avaria'] === 'sem'
+                ? $query->whereNull('tipo_avaria')
+                : $query->where('tipo_avaria', $this->filters['tipo_avaria']);
         }
 
         if (!empty($this->filters['assigned_technician_id']) && !$this->technician) {
@@ -217,6 +223,8 @@ class TechnicalRequestsExport implements FromCollection, WithHeadings, WithEvent
                 $data($req->data_agendamento),
                 $data($req->data_resolucao),
                 $req->observacoes,
+                $req->tipo_avaria ? __(TechnicalRequest::TIPOS_AVARIA[$req->tipo_avaria] ?? $req->tipo_avaria) : '',
+                $req->estado_limpeza ?: null,
             ];
         });
     }
@@ -228,6 +236,7 @@ class TechnicalRequestsExport implements FromCollection, WithHeadings, WithEvent
             __('Nºs de série'), __('Modelos'), __('Tipo de Serviço'), __('Origem'), __('Descrição'),
             __('Prioridade'), __('Estado'), __('Responsável atribuído'),
             __('Data Agendamento'), __('Data Resolução'), __('Observações'),
+            __('Categoria'), __('Limpeza (1-5)'),
         ];
     }
 

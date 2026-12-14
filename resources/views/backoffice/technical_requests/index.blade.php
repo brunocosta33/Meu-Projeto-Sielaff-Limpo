@@ -1547,7 +1547,7 @@
 @include('backoffice.technical_requests.partials.so_hoje')
 
 @php
-    $hasFilters = collect(request()->only(['q', 'codigo_loja', 'serial_number', 'estado', 'prioridade', 'zona', 'assigned_technician_id', 'mes', 'data_inicio', 'data_fim', 'concluido_em']))
+    $hasFilters = collect(request()->only(['q', 'codigo_loja', 'serial_number', 'estado', 'prioridade', 'zona', 'tipo_avaria', 'assigned_technician_id', 'mes', 'data_inicio', 'data_fim', 'concluido_em']))
         ->flatten()
         ->filter(function ($value) {
             return $value !== null && $value !== '';
@@ -1577,7 +1577,7 @@
                             <a href="{{ route('backoffice.technical_requests.technicians') }}" class="btn btn-outline-secondary mr-2 px-4">
                                 <i class="fa fa-users"></i> {{ __('Ver Responsáveis') }}
                             </a>
-                            <a href="{{ route('backoffice.technical_requests.export', request()->only(['q', 'codigo_loja', 'serial_number', 'estado', 'prioridade', 'tipo_servico', 'assigned_technician_id', 'mes', 'data_inicio', 'data_fim', 'concluido_em'])) }}" class="btn btn-outline-primary px-4">
+                            <a href="{{ route('backoffice.technical_requests.export', request()->only(['q', 'codigo_loja', 'serial_number', 'estado', 'prioridade', 'tipo_servico', 'tipo_avaria', 'assigned_technician_id', 'mes', 'data_inicio', 'data_fim', 'concluido_em'])) }}" class="btn btn-outline-primary px-4">
                                 <i class="fa fa-file-excel"></i> {{ __('Exportar Excel') }}
                             </a>
                         @endif
@@ -1740,6 +1740,16 @@
                                         <option value="{{ $value }}" {{ request('zona') === $value ? 'selected' : '' }}>
                                             {{ __($label) }}
                                         </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-md-6 col-xl-2 mb-3 hotline-mobile-secondary-filter">
+                                <label for="tipo_avaria_filtro">{{ __('Categoria') }}</label>
+                                <select name="tipo_avaria" id="tipo_avaria_filtro" class="form-control">
+                                    <option value="">{{ __('Todas') }}</option>
+                                    <option value="sem" {{ request('tipo_avaria') === 'sem' ? 'selected' : '' }}>{{ __('Sem categoria') }}</option>
+                                    @foreach(\App\Models\TechnicalRequest::TIPOS_AVARIA as $value => $label)
+                                        <option value="{{ $value }}" {{ request('tipo_avaria') === $value ? 'selected' : '' }}>{{ __($label) }}</option>
                                     @endforeach
                                 </select>
                             </div>

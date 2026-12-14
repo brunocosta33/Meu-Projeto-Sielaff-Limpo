@@ -21,6 +21,8 @@ document.addEventListener('DOMContentLoaded', function () {
     var dataAgendamentoGroup = document.getElementById('data_agendamento_group');
     var dataAgendamentoInput = document.getElementById('data_agendamento');
     var dataResolucaoGroup = document.getElementById('data_resolucao_group');
+    // Estado de limpeza da máquina: só ao fechar o pedido
+    var fechoGroup = document.getElementById('fecho_group');
     var dataResolucaoInput = document.getElementById('data_resolucao');
     var storeSelect = document.getElementById('store_id');
     var machineSelect = document.getElementById('machine_id');
@@ -85,6 +87,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (dataResolucaoGroup) {
             dataResolucaoGroup.style.opacity = isResolved ? '1' : '0.65';
+        }
+
+        if (fechoGroup) {
+            fechoGroup.style.display = isResolved ? '' : 'none';
         }
 
         if (dataResolucaoInput && !isResolved && clearHiddenValues && currentState !== initialState) {
