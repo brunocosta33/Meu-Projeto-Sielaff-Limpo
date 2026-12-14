@@ -63,14 +63,6 @@
         </div>
 
         <div class="technical-request-body">
-        <div class="alert alert-light border d-flex align-items-start technical-request-note">
-            <i class="fas fa-lightbulb text-warning mt-1 mr-2"></i>
-            <div>
-                <strong>{{ __('Dica rápida') }}:</strong>
-                {{ $canManageAll ? __('Use "Agendado" para desbloquear a data de visita e "Concluído" para registar a data de resolução.') : __('Pode atualizar o estado do pedido conforme o progresso da assistência.') }}
-            </div>
-        </div>
-
         <div class="row">
             <div class="col-12 col-xl-6">
                 <div class="border rounded p-3 h-100 mb-3 technical-request-section technical-request-section--identity">
@@ -120,14 +112,7 @@
                                     </option>
                                 @endif
                             </select>
-                            <small class="text-muted">{{ __('Mostra o número de série gravado e pode alterá-lo se precisar.') }}</small>
-                        </div>
-
-                        <div class="form-group mb-3">
-                            <label>{{ __('Modelo') }}</label>
-                            <div id="machine_model_display" class="form-control-plaintext text-muted">
-                                {{ $selectedMachineModel->descricao ?? '—' }}
-                            </div>
+                            <small class="text-muted d-block mt-1">{{ __('Modelo') }}: <span id="machine_model_display" class="font-weight-bold">{{ $selectedMachineModel->descricao ?? '—' }}</span></small>
                         </div>
                     @else
                         <div class="mb-3">
@@ -153,12 +138,7 @@
 
                         <div class="mb-3">
                             <label class="font-weight-bold d-block">{{ __('Número de Série') }}</label>
-                            <div class="text-muted">{{ $technicalRequest->machine->serial_number ?? '—' }}</div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="font-weight-bold d-block">{{ __('Modelo') }}</label>
-                            <div class="text-muted">{{ $technicalRequest->machine->descricao ?? '—' }}</div>
+                            <div class="text-muted">{{ $technicalRequest->machine->serial_number ?? '—' }}@if($technicalRequest->machine->descricao ?? null) · {{ $technicalRequest->machine->descricao }}@endif</div>
                         </div>
                     @endif
 
@@ -190,8 +170,25 @@
                         </div>
 
                         @include('backoffice.technical_requests.partials.os_contacto')
+                    @else
+                        <div class="mb-3">
+                            <label class="font-weight-bold d-block">{{ __('Origem') }}</label>
+                            <div class="text-muted">{{ $technicalRequest->origem ?? '—' }}</div>
+                        </div>
 
-                        <div class="form-group mb-0">
+                        @include('backoffice.technical_requests.partials.os_contacto')
+                    @endif
+                </div>
+            </div>
+
+            <div class="col-12 col-xl-6">
+                <div class="border rounded p-3 h-100 mb-3 technical-request-section technical-request-section--management">
+                    <h6 class="text-uppercase text-muted mb-3">
+                        <i class="fas fa-clipboard-check mr-1"></i>{{ __('Gestão do pedido') }}
+                    </h6>
+
+                    @if($canManageAll)
+                        <div class="form-group mb-3">
                             <label for="tipo_servico">{{ __('Tipo de Serviço') }}</label>
                             <select name="tipo_servico" id="tipo_servico" class="form-control @error('tipo_servico') is-invalid @enderror" required>
                                 <option value="">{{ __('-- Selecione --') }}</option>
@@ -205,25 +202,10 @@
                         </div>
                     @else
                         <div class="mb-3">
-                            <label class="font-weight-bold d-block">{{ __('Origem') }}</label>
-                            <div class="text-muted">{{ $technicalRequest->origem ?? '—' }}</div>
-                        </div>
-
-                        @include('backoffice.technical_requests.partials.os_contacto')
-
-                        <div class="mb-0">
                             <label class="font-weight-bold d-block">{{ __('Tipo de Serviço') }}</label>
                             <div class="text-muted">{{ $serviceTypes[$technicalRequest->tipo_servico] ?? ucfirst($technicalRequest->tipo_servico) }}</div>
                         </div>
                     @endif
-                </div>
-            </div>
-
-            <div class="col-12 col-xl-6">
-                <div class="border rounded p-3 h-100 mb-3 technical-request-section technical-request-section--management">
-                    <h6 class="text-uppercase text-muted mb-3">
-                        <i class="fas fa-clipboard-check mr-1"></i>{{ __('Gestão do pedido') }}
-                    </h6>
 
                     <div class="row">
                         @if($canManageAll)
