@@ -108,6 +108,15 @@ use App\Models\Base;
                 </li>
             </ul>
         </li>
+        @if(\App\Models\Viatura::temViatura(Auth::id()))
+        <li>
+            <a href="{{ route('backoffice.minha_viatura.index') }}">
+                <i class="fas fa-car me-2"></i>
+                <span class="hidden-sm-down">{{ __('A Minha Viatura') }}</span>
+                @if(\App\Models\Viatura::faltaRegistoDoMes(Auth::id()))<span class="badge badge-pill badge-danger ml-1" title="{{ __('Falta o registo deste mês') }}">!</span>@endif
+            </a>
+        </li>
+        @endif
         @endif
 
         @if(!$isTechnician && Auth::user()->hasAnyPermissionsOrRole(['view_configurations','view_loginactivity','view_users','view_roles','view_permissions']))

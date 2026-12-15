@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\HrStaff;
 use App\Models\User;
 use App\Models\Viatura;
 use App\Models\ViaturaRegisto;
@@ -49,8 +50,27 @@ class ViaturaController extends Controller
             'viaturas' => $viaturas,
             'registos' => $registos,
             'anteriores' => $anteriores,
-            'tecnicos' => User::whereNull('deleted_at')->whereHas('roles', fn ($q) => $q->where('name', 'user'))->orderBy('name')->get(['id', 'name']),
+            'pessoas' => $this->pessoas($viaturas),
         ]);
+    }
+
+    /**
+     * A quem se pode atribuir uma viatura: os técnicos e os outros colaboradores (Recursos Humanos > Colaboradores),
+     * e quem já tem uma viatura atribuída (para não se perder ao editar).
+     */
+    private function pessoas($viaturas): array
+    {
+        $tecnicos = User::whereNull('deleted_at')->whereHas('roles', fn ($q) => $q->where('name', 'user'))->orderBy('name')->get(['id', 'name'])
+            ->map(fn ($u) => (object) ['id' => $u->id, 'name' => $u->name, 'funcao' => null]);
+        $colaboradores = HrStaff::with('user')->where('ativo', true)->get()
+            ->filter(fn ($s) => $s->user && !$tecnicos->contains('id', $s->user_id))
+            ->map(fn ($s) => (object) ['id' => $s->user_id, 'name' => $s->user->name, 'funcao' => $s->funcao_label])
+            ->unique('id');
+        $listados = $tecnicos->pluck('id')->merge($colaboradores->pluck('id'));
+        $outros = User::withTrashed()->whereIn('id', $viaturas->pluck('user_id')->filter())->whereNotIn('id', $listados)->get(['id', 'name'])
+            ->map(fn ($u) => (object) ['id' => $u->id, 'name' => $u->name, 'funcao' => null]);
+
+        return ['Técnicos' => $tecnicos, 'Colaboradores' => $colaboradores->concat($outros)->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)->values()];
     }
 
     public function store(Request $request)

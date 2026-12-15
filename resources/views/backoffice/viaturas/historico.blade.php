@@ -13,7 +13,7 @@
         <h4 class="mt-1" style="font-weight: 800"><i class="fas fa-car text-primary"></i> {{ $viatura->matricula }}
             @if($viatura->modelo)<small class="text-muted">{{ $viatura->modelo }}</small>@endif
         </h4>
-        <p class="text-muted small mb-3">{{ __('Técnico') }}: <b>{{ $viatura->tecnico->name ?? '—' }}</b> · {{ trans_choice('{0} sem registos|{1} :n registo|[2,*] :n registos', $registos->count(), ['n' => $registos->count()]) }}</p>
+        <p class="text-muted small mb-3">{{ __('Atribuída a') }}: <b>{{ $viatura->tecnico->name ?? '—' }}</b> · {{ trans_choice('{0} sem registos|{1} :n registo|[2,*] :n registos', $registos->count(), ['n' => $registos->count()]) }}</p>
 
         <div class="table-responsive">
             <table class="table" style="font-size: .9rem">

@@ -42,6 +42,12 @@ class Viatura extends Model
         return $userId ? static::where('user_id', $userId)->where('ativa', true)->orderBy('matricula')->get() : collect();
     }
 
+    /** O utilizador tem alguma viatura em uso atribuída? (técnico ou outro colaborador) */
+    public static function temViatura(?int $userId): bool
+    {
+        return $userId && static::where('user_id', $userId)->where('ativa', true)->exists();
+    }
+
     /** Falta o registo deste mês a alguma viatura do técnico? (o aviso aparece a partir do dia 25) */
     public static function faltaRegistoDoMes(?int $userId): bool
     {

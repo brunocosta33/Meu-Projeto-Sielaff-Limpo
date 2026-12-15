@@ -1545,7 +1545,7 @@
 @section('content')
 <div class="row">@include('flash::message')</div>
 @include('backoffice.technical_requests.partials.so_hoje')
-@if(!$canManageAll && \App\Models\Viatura::faltaRegistoDoMes(auth()->id()))
+@if(\App\Models\Viatura::faltaRegistoDoMes(auth()->id()))
     {{-- A partir do dia 25: falta o registo mensal da viatura --}}
     <div class="d-flex flex-wrap align-items-center" style="gap: .6rem; margin-bottom: 1rem; padding: .7rem 1rem; border-radius: 12px; background: #fff7d6; border: 1px solid #f3d27a; color: #7a5600">
         <i class="fas fa-car"></i>

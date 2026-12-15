@@ -59,7 +59,7 @@
         <div class="table-responsive">
             <table class="table vt-tabela mb-0">
                 <thead>
-                    <tr><th>{{ __('Viatura') }}</th><th>{{ __('Técnico') }}</th><th>{{ __('Quilómetros') }}</th><th>{{ __('Checklist') }}</th><th>{{ __('Anomalia') }}</th><th>{{ __('Fotografias') }}</th><th></th></tr>
+                    <tr><th>{{ __('Viatura') }}</th><th>{{ __('Atribuída a') }}</th><th>{{ __('Quilómetros') }}</th><th>{{ __('Checklist') }}</th><th>{{ __('Anomalia') }}</th><th>{{ __('Fotografias') }}</th><th></th></tr>
                 </thead>
                 <tbody>
                     @forelse($viaturas as $viatura)
@@ -130,11 +130,17 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <label class="small mb-1">{{ __('Técnico') }}</label>
+                    <label class="small mb-1">{{ __('Atribuída a') }}</label>
                     <select name="user_id" id="vt-tecnico" class="form-control">
-                        <option value="">{{ __('-- Sem técnico --') }}</option>
-                        @foreach($tecnicos as $t)
-                            <option value="{{ $t->id }}" @selected(old('user_id') == $t->id)>{{ $t->name }}</option>
+                        <option value="">{{ __('-- Ninguém --') }}</option>
+                        @foreach($pessoas as $grupo => $lista)
+                            @if($lista->isNotEmpty())
+                                <optgroup label="{{ __($grupo) }}">
+                                    @foreach($lista as $pessoa)
+                                        <option value="{{ $pessoa->id }}" @selected(old('user_id') == $pessoa->id)>{{ $pessoa->name }}@if($pessoa->funcao) — {{ __($pessoa->funcao) }}@endif</option>
+                                    @endforeach
+                                </optgroup>
+                            @endif
                         @endforeach
                     </select>
                 </div>
