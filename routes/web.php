@@ -323,7 +323,7 @@ Route::group(['middleware' => ['auth', 'restrictTechnicianAccess']], function ()
         Route::post('/despesas/{id}/pagar', [HrExpenseController::class, 'pay'])->name('expenses.pay');
         Route::post('/despesas/{id}/despagar', [HrExpenseController::class, 'unpay'])->name('expenses.unpay');
 
-        // Colaboradores: o controlador limita ao Coordenador e ao Country Manager
+        // Colaboradores: o controlador limita ao Coordenador, ao Country Manager e à Administrativa
         Route::get('/colaboradores', [HrController::class, 'staffIndex'])->name('staff.index');
         Route::get('/colaboradores/create', [HrController::class, 'staffCreate'])->name('staff.create');
         Route::post('/colaboradores', [HrController::class, 'staffStore'])->name('staff.store');

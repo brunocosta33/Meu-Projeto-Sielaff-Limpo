@@ -74,7 +74,7 @@ class HrController extends Controller
 
     private function authorizeStaff(): void
     {
-        abort_unless(HrStaff::canManageStaff(auth()->user()), 403, __('Só o Coordenador e o Country Manager podem ver os Colaboradores.'));
+        abort_unless(HrStaff::canManageStaff(auth()->user()), 403, __('Só o Coordenador, o Country Manager e a Administrativa podem ver os Colaboradores.'));
     }
 
     private function validateStaff(Request $request, ?HrStaff $member = null): array

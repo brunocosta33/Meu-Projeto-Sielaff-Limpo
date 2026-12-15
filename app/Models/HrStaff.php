@@ -43,7 +43,7 @@ class HrStaff extends Model
     }
 
     /**
-     * O utilizador pode ver e gerir os Colaboradores (coordenador ou country manager ativo)?
+     * O utilizador pode ver e gerir os Colaboradores (coordenador, country manager ou administrativa ativo)?
      * Enquanto não houver nenhum registado, os administradores mantêm acesso para a configuração inicial.
      */
     public static function canManageStaff(?User $user): bool
