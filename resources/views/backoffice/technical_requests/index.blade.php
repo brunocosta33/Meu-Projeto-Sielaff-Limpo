@@ -1907,8 +1907,8 @@
                                     <div class="hotline-section-label">{{ __('Dados') }}</div>
                                     <div class="hotline-meta-stack">
                                         <span class="hotline-meta"><i class="fa fa-user-circle"></i> {{ $request->origem ?: '—' }}</span>
-                                        @if($request->os_cliente)<span class="hotline-meta" title="{{ __('Nº da OS do cliente') }}"><i class="fa fa-file-alt"></i> OS {{ $request->os_cliente }}</span>@endif
-                                        @if($request->call_cliente)<span class="hotline-meta" title="{{ __('Nº da call') }}"><i class="fa fa-headset"></i> Call {{ $request->call_cliente }}</span>@endif
+                                        @if($request->os_cliente)<span class="hotline-meta" title="{{ __('Nº da OS do cliente') }}" style="background: #ccfbf1; color: #0f766e; border-color: #5eead4; font-weight: 700"><i class="fa fa-file-alt"></i> OS {{ $request->os_cliente }}</span>@endif
+                                        @if($request->call_cliente)<span class="hotline-meta" title="{{ __('Nº da call') }}" style="background: #ede9fe; color: #5b21b6; border-color: #c4b5fd; font-weight: 700"><i class="fa fa-headset"></i> Call {{ $request->call_cliente }}</span>@endif
                                         @if($request->visitas_count)
                                             <span class="hotline-meta" style="background: #fef3c7; color: #92400e; border-color: #fcd34d" title="{{ __('Visitas sem concluir') }}">
                                                 <i class="fa fa-redo"></i> {{ trans_choice('{1} :n visita|[2,*] :n visitas', $request->visitas_count, ['n' => $request->visitas_count]) }}@if($request->ultimaVisita) · {{ $request->ultimaVisita->motivoLabel() }}@endif

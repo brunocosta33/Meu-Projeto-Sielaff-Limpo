@@ -31,6 +31,14 @@
         {{ $p->store->codigo_loja ?? '' }} {{ $p->store->nome_loja ?? __('Sem loja') }}
     </span>
 
+    {{-- Nº da OS e nº da call do cliente, com as mesmas cores da HotLine e dos pedidos abertos --}}
+    @if($p->os_cliente || $p->call_cliente)
+        <span class="codigos" style="display: flex; flex-wrap: wrap; gap: .2rem; margin-top: .2rem">
+            @if($p->os_cliente)<span title="{{ __('Nº da OS do cliente') }}" style="font-size: .68rem; font-weight: 700; border-radius: 5px; padding: 0 .35rem; background: #ccfbf1; color: #0f766e; border: 1px solid #5eead4">OS {{ $p->os_cliente }}</span>@endif
+            @if($p->call_cliente)<span title="{{ __('Nº da call') }}" style="font-size: .68rem; font-weight: 700; border-radius: 5px; padding: 0 .35rem; background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd">Call {{ $p->call_cliente }}</span>@endif
+        </span>
+    @endif
+
     @php($series = collect([$p->machine?->serial_number])
         ->merge($p->relationLoaded('machines') ? $p->machines->map(fn ($m) => $m->machine?->serial_number) : [])
         ->filter()->unique()->values())
