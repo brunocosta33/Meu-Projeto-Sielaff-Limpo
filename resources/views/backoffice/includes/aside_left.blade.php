@@ -147,9 +147,12 @@ use App\Models\Base;
 
         @if(!$isTechnician && Auth::user()->hasAnyPermissionsOrRole(['view_configurations','view_loginactivity','view_users','view_roles','view_permissions']))
         <li>
-            <a href="#pageSubmenuTecnicas" data-toggle="collapse" aria-expanded="false" class="dropdown-toggle">
+            {{-- O coordenador: viaturas sem o registo mensal (a partir do dia 25) --}}
+        @php($viaturasEmFalta = \App\Models\Viatura::recebeAlerta(Auth::user()) ? \App\Models\Viatura::emFaltaNoMes()->count() : 0)
+        <a href="#pageSubmenuTecnicas" data-toggle="collapse" aria-expanded="false" class="dropdown-toggle">
                 <i class="fas fa-wrench"></i>
                 <span class="hidden-sm-down"> {{__('Assistência')}}</span>
+                @if($viaturasEmFalta)<span class="badge badge-pill badge-danger ml-1" title="{{ __('Viaturas sem o registo deste mês') }}">{{ $viaturasEmFalta }}</span>@endif
             </a>
             <ul class="collapse list-unstyled" id="pageSubmenuTecnicas" data-parent="#menu-left">
                 <li><a href="{{ route('backoffice.technical_requests.index') }}"><i class="fas fa-headset me-2"></i>{{ __('HotLine') }}</a></li>
@@ -157,7 +160,7 @@ use App\Models\Base;
                 <li><a href="{{ route('backoffice.technical_requests.technicians') }}"><i class="fas fa-users me-2"></i>{{ __('Pedidos por Responsável') }}</a></li>
                 <li><a href="{{ route('backoffice.technical_requests.week') }}"><i class="fas fa-calendar-week me-2"></i>{{ __('Semana dos Técnicos') }}</a></li>
                 <li><a href="{{ route('backoffice.maintenances.index') }}"><i class="fas fa-clipboard-check me-2"></i>{{ __('Manutenções Anuais') }}</a></li>
-                <li><a href="{{ route('backoffice.viaturas.index') }}"><i class="fas fa-car me-2"></i>{{ __('Viaturas') }}</a></li>
+                <li><a href="{{ route('backoffice.viaturas.index') }}"><i class="fas fa-car me-2"></i>{{ __('Viaturas') }}@if($viaturasEmFalta)<span class="badge badge-pill badge-danger ml-1">{{ $viaturasEmFalta }}</span>@endif</a></li>
                 @if(\App\Services\HrAccess::canManageWarranty(Auth::user()))
                     <li><a href="{{ route('backoffice.warranty.index') }}"><i class="fas fa-file-invoice-dollar me-2"></i>{{ __('Fora da Garantia') }}</a></li>
                 @endif

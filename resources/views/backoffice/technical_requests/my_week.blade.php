@@ -71,6 +71,8 @@
 
 @section('content')
 
+@include('backoffice.viaturas.partials.aviso_registo')
+
 <div class="ms-faixa">
     <div>
         <div class="t"><i class="fas fa-route"></i> {{ __('A Minha Semana') }}</div>

@@ -43,6 +43,19 @@
             </div>
         </div>
 
+        {{-- A partir do dia 25, no mês atual: quem ainda não fez o registo mensal --}}
+        @if($mes->isSameMonth(now()) && ($emFalta = \App\Models\Viatura::emFaltaNoMes())->isNotEmpty())
+            <div class="mb-3" style="padding: .7rem 1rem; border-radius: 12px; background: #fee2e2; border: 1px solid #fca5a5; color: #991b1b">
+                <div style="font-weight: 800"><i class="fas fa-exclamation-circle"></i>
+                    {{ trans_choice('{1} Falta o registo deste mês a :n viatura.|[2,*] Falta o registo deste mês a :n viaturas.', $emFalta->count(), ['n' => $emFalta->count()]) }}
+                    {{ \App\Models\Viatura::prazoDoMes() }}
+                </div>
+                <div style="font-size: .88rem; margin-top: .25rem">
+                    {{ $emFalta->map(fn ($v) => $v->matricula . ' — ' . ($v->tecnico->name ?? '?'))->implode(' · ') }}
+                </div>
+            </div>
+        @endif
+
         @php($ativas = $viaturas->where('ativa', true))
         @php($comRegisto = $ativas->filter(fn ($v) => $registos->has($v->id)))
         <div class="vt-resumo mb-3">

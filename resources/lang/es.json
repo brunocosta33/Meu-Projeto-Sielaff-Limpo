@@ -1,4 +1,8 @@
 {
+    "Hoje é o último dia do mês.": "Hoy es el último día del mes.",
+    "{1} Falta :n dia para o fim do mês.|[2,*] Faltam :n dias para o fim do mês.": "{1} Falta :n día para el fin de mes.|[2,*] Faltan :n días para el fin de mes.",
+    "Viaturas sem o registo deste mês": "Vehículos sin el registro de este mes",
+    "{1} Falta o registo deste mês a :n viatura.|[2,*] Falta o registo deste mês a :n viaturas.": "{1} Falta el registro de este mes de :n vehículo.|[2,*] Falta el registro de este mes de :n vehículos.",
     "Excel e, por cliente e por loja, as folhas de serviço, as fotografias e o PDF das fotografias": "Excel y, por cliente y tienda, las hojas de servicio, las fotos y el PDF de las fotos",
     "feita": "hecha",
     "fotografias": "fotos",

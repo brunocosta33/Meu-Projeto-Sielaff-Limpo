@@ -1545,14 +1545,7 @@
 @section('content')
 <div class="row">@include('flash::message')</div>
 @include('backoffice.technical_requests.partials.so_hoje')
-@if(\App\Models\Viatura::faltaRegistoDoMes(auth()->id()))
-    {{-- A partir do dia 25: falta o registo mensal da viatura --}}
-    <div class="d-flex flex-wrap align-items-center" style="gap: .6rem; margin-bottom: 1rem; padding: .7rem 1rem; border-radius: 12px; background: #fff7d6; border: 1px solid #f3d27a; color: #7a5600">
-        <i class="fas fa-car"></i>
-        <span style="font-size: .88rem; font-weight: 600">{{ __('Falta o registo mensal da viatura (quilómetros e checklist).') }}</span>
-        <a href="{{ route('backoffice.minha_viatura.index') }}" class="btn btn-sm btn-warning font-weight-bold" style="margin-left: auto; border-radius: 9px">{{ __('Fazer agora') }}</a>
-    </div>
-@endif
+@include('backoffice.viaturas.partials.aviso_registo')
 
 @php
     $hasFilters = collect(request()->only(['q', 'codigo_loja', 'serial_number', 'estado', 'prioridade', 'zona', 'tipo_avaria', 'assigned_technician_id', 'mes', 'data_inicio', 'data_fim', 'concluido_em']))
