@@ -29,7 +29,7 @@
                         <h3 class="mb-1">{{ __('Gestão de Stock') }}</h3>
                         <p class="text-muted mb-0">{{ __('Controle o armazém, distribua peças para os técnicos e registe devoluções, consumos e ajustes.') }}</p>
                     </div>
-                    <div class="mt-3 mt-lg-0 d-flex flex-wrap gap-2">
+                    <div class="mt-3 mt-lg-0 ml-lg-3 d-flex flex-wrap justify-content-lg-end st-acoes">
                         @if($canManageWarehouse)
                             <a href="{{ route('backoffice.stock.items.create') }}" class="btn btn-primary">
                                 <i class="fas fa-plus mr-1"></i>{{ __('Nova peça') }}
@@ -37,7 +37,7 @@
                             <a href="{{ route('backoffice.stock.import.index') }}" class="btn btn-outline-primary">
                                 <i class="fas fa-file-import mr-1"></i>{{ __('Importar') }}
                             </a>
-                            <a href="{{ route('backoffice.stock.export.items', request()->only(['q', 'is_active'])) }}" class="btn btn-outline-success">
+                            <a href="{{ route('backoffice.stock.export.items', request()->only(['q', 'is_active', 'com_stock'])) }}" class="btn btn-outline-success">
                                 <i class="fas fa-file-excel mr-1"></i>{{ __('Exportar armazém') }}
                             </a>
                         @endif
@@ -78,7 +78,7 @@
                 </div>
 
                 <form method="GET" action="{{ route('backoffice.stock.items.index') }}" class="row mt-2">
-                    <div class="col-md-7 mb-2">
+                    <div class="col-md-5 mb-2">
                         <input type="text" name="q" value="{{ request('q') }}" class="form-control" placeholder="{{ __('Pesquisar por referência, nome ou descrição') }}">
                     </div>
                     <div class="col-md-3 mb-2">
@@ -87,6 +87,12 @@
                             <option value="1" {{ request('is_active') === '1' ? 'selected' : '' }}>{{ __('Só ativas') }}</option>
                             <option value="0" {{ request('is_active') === '0' ? 'selected' : '' }}>{{ __('Só inativas') }}</option>
                         </select>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <div class="form-check border rounded px-3 py-2 h-100 d-flex align-items-center">
+                            <input class="form-check-input mt-0 mr-2" type="checkbox" name="com_stock" value="1" id="com_stock" {{ request()->boolean('com_stock') ? 'checked' : '' }}>
+                            <label class="form-check-label" for="com_stock">{{ __('Só com stock') }}</label>
+                        </div>
                     </div>
                     <div class="col-md-2 mb-2 d-flex">
                         <button class="btn btn-primary w-100 mr-2" type="submit">{{ __('Filtrar') }}</button>
@@ -99,7 +105,7 @@
 </div>
 
 <div class="row">
-    <div class="col-xl-8 mb-4">
+    <div class="col-xl-9 mb-4">
         <div class="card border-0 shadow-sm">
             <div class="card-header bg-white border-0 pb-0">
                 <h5 class="mb-1">{{ __('Peças') }}</h5>
@@ -107,18 +113,17 @@
             </div>
             <div class="card-body">
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle">
+                    <table class="table table-hover st-tabela mb-0">
                         <thead>
                             <tr>
-                                <th style="width: 64px"></th>
+                                <th style="width: 56px"></th>
                                 <th>{{ __('Referência') }}</th>
                                 <th>{{ __('Nome') }}</th>
-                                <th>{{ __('Armazém') }}</th>
-                                <th>{{ __('Técnicos') }}</th>
-                                <th>{{ __('Total') }}</th>
-                                <th>{{ __('Estado') }}</th>
+                                <th class="text-right" style="width: 80px">{{ __('Armazém') }}</th>
+                                <th class="text-right" style="width: 80px">{{ __('Técnicos') }}</th>
+                                <th class="text-right" style="width: 60px">{{ __('Total') }}</th>
                                 @if($canManageWarehouse)
-                                    <th class="text-right">{{ __('Ações') }}</th>
+                                    <th></th>
                                 @endif
                             </tr>
                         </thead>
@@ -127,6 +132,8 @@
                                 @php
                                     $technicianStockTotal = (int) ($item->technician_stock_total ?? 0);
                                     $totalStock = (int) $item->warehouse_stock + $technicianStockTotal;
+                                    // Quem tem a peça na carrinha (aparece ao passar o rato pelo número dos técnicos)
+                                    $quemTem = $item->technicianStocks->map(fn ($s) => ($s->technician->name ?? '?') . ': ' . $s->quantity)->implode(' · ');
                                 @endphp
                                 <tr data-item-row="{{ $item->id }}">
                                     <td>
@@ -141,28 +148,28 @@
                                         @endif
                                     </td>
                                     <td>
-                                        <strong>{{ $item->reference }}</strong>
+                                        <strong class="text-nowrap">{{ $item->reference }}</strong>
                                         @if($item->description)
-                                            <div class="small text-muted">{{ \Illuminate\Support\Str::limit($item->description, 90) }}</div>
+                                            <div class="st-desc" title="{{ $item->description }}">{{ $item->description }}</div>
                                         @endif
                                     </td>
-                                    <td>{{ $item->name }}</td>
                                     <td>
-                                        <span class="badge badge-primary px-3 py-2" data-item-field="warehouse_stock">{{ $item->warehouse_stock }}</span>
+                                        {{ $item->name }}
+                                        @unless($item->is_active)
+                                            <span class="badge badge-secondary ml-1" data-item-field="is_active">{{ __('Inativa') }}</span>
+                                        @endunless
                                     </td>
-                                    <td data-item-field="technician_stock_total">{{ $technicianStockTotal }}</td>
-                                    <td>
-                                        <strong data-item-field="total_stock">{{ $totalStock }}</strong>
+                                    <td class="text-right">
+                                        <span class="badge st-num {{ $item->warehouse_stock > 0 ? 'badge-primary' : 'st-num-zero' }}" data-item-field="warehouse_stock">{{ $item->warehouse_stock }}</span>
                                     </td>
-                                    <td>
-                                        <span class="badge {{ $item->is_active ? 'badge-success' : 'badge-secondary' }}" data-item-field="is_active">
-                                            {{ $item->is_active ? __('Ativa') : __('Inativa') }}
-                                        </span>
+                                    <td class="text-right {{ $technicianStockTotal ? '' : 'st-zero' }}" data-item-field="technician_stock_total" @if($quemTem) title="{{ $quemTem }}" style="cursor: help" @endif>{{ $technicianStockTotal }}</td>
+                                    <td class="text-right">
+                                        <strong class="{{ $totalStock ? '' : 'st-zero' }}" data-item-field="total_stock">{{ $totalStock }}</strong>
                                     </td>
                                     @if($canManageWarehouse)
-                                        <td class="text-right text-nowrap">
-                                            <a href="{{ route('backoffice.stock.items.edit', $item) }}" class="btn btn-sm btn-outline-secondary">
-                                                <i class="fas fa-edit mr-1"></i>{{ __('Editar') }}
+                                        <td class="text-right st-botoes">
+                                            <a href="{{ route('backoffice.stock.items.edit', $item) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('Editar') }}">
+                                                <i class="fas fa-edit"></i>
                                             </a>
                                             <form method="POST" action="{{ route('backoffice.stock.items.destroy', $item) }}" class="d-inline"
                                                   onsubmit="return confirm({{ \Illuminate\Support\Js::from(__('Apagar este artigo do catálogo? Só é possível se nunca tiver sido usado.')) }})">
@@ -175,7 +182,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="{{ $canManageWarehouse ? 8 : 7 }}" class="text-center text-muted py-4">
+                                    <td colspan="{{ $canManageWarehouse ? 7 : 6 }}" class="text-center text-muted py-4">
                                         {{ __('Ainda não existem peças registadas.') }}
                                     </td>
                                 </tr>
@@ -187,7 +194,7 @@
         </div>
     </div>
 
-    <div class="col-xl-4 mb-4">
+    <div class="col-xl-3 mb-4">
         @include('backoffice.stock.partials.operation_panels', [
             'activeItems' => $activeItems,
             'technicians' => $technicians,
@@ -219,7 +226,17 @@
     </div>
 </div>
 <style>
-    .st-foto { display: inline-flex; width: 52px; height: 52px; border-radius: 10px; overflow: hidden; border: 1px solid #e2e8f0;
+    .st-acoes { gap: .5rem; }
+    .st-tabela td, .st-tabela th { vertical-align: middle; }
+    .st-tabela th { white-space: nowrap; border-top: 0; }
+    .st-tabela td, .st-tabela th { padding: .5rem .5rem; }
+    .st-desc { font-size: .76rem; color: #94a3b8; max-width: 140px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .st-botoes { white-space: nowrap; width: 1%; }
+    @media (max-width: 1365px) { .st-botoes form { display: block !important; margin-top: .3rem; } } /* ecrãs mais pequenos: o apagar fica por baixo */
+    .st-num { min-width: 2.2rem; padding: .35rem .5rem; font-size: .8rem; }
+    .st-num-zero { background: #f1f5f9; color: #94a3b8; }
+    .st-zero { color: #cbd5e1; }
+    .st-foto { display: inline-flex; width: 44px; height: 44px; border-radius: 10px; overflow: hidden; border: 1px solid #e2e8f0;
                background: #fff; align-items: center; justify-content: center; }
     .st-foto img { width: 100%; height: 100%; object-fit: cover; transition: transform .15s; }
     a.st-foto:hover img { transform: scale(1.08); }
@@ -363,6 +380,8 @@ document.addEventListener('DOMContentLoaded', function () {
         const warehouseBadge = row.querySelector('[data-item-field="warehouse_stock"]');
         if (warehouseBadge) {
             warehouseBadge.textContent = item.warehouse_stock;
+            warehouseBadge.classList.toggle('badge-primary', Number(item.warehouse_stock) > 0);
+            warehouseBadge.classList.toggle('st-num-zero', Number(item.warehouse_stock) <= 0);
         }
 
         const technicianStock = row.querySelector('[data-item-field="technician_stock_total"]');

@@ -115,6 +115,13 @@ class Item extends Model
         );
     }
 
+    /** Só as peças que têm stock: no armazém ou na carrinha de algum técnico. */
+    public function scopeComStock($query)
+    {
+        return $query->where(fn ($q) => $q->where('warehouse_stock', '>', 0)
+            ->orWhereHas('technicianStocks', fn ($t) => $t->where('quantity', '>', 0)));
+    }
+
     public function technicianStocks()
     {
         return $this->hasMany(TechnicianItemStock::class);

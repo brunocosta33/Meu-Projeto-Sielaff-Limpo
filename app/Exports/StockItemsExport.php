@@ -26,6 +26,10 @@ class StockItemsExport implements FromCollection, WithHeadings, WithStyles
             $query->where('is_active', $this->filters['is_active'] === '1');
         }
 
+        if (!empty($this->filters['com_stock'])) {
+            $query->comStock();
+        }
+
         return $query->get()->map(function (Item $item) {
             $technicianStockTotal = (int) ($item->technician_stock_total ?? 0);
 

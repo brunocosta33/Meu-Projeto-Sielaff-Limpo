@@ -2,11 +2,11 @@
     @if($canManageWarehouse)
         <div class="card border-0 shadow-sm mb-3">
             <div class="card-header bg-white" id="headingWarehouseIn">
-                <button class="btn btn-link text-left w-100 p-0" type="button" data-toggle="collapse" data-target="#collapseWarehouseIn" aria-expanded="true">
+                <button class="btn btn-link text-left w-100 p-0 collapsed" type="button" data-toggle="collapse" data-target="#collapseWarehouseIn" aria-expanded="false">
                     <strong>{{ __('Adicionar stock ao armazém') }}</strong>
                 </button>
             </div>
-            <div id="collapseWarehouseIn" class="collapse show" data-parent="#stockOperations">
+            <div id="collapseWarehouseIn" class="collapse" data-parent="#stockOperations">
                 <div class="card-body">
                     <form method="POST" action="{{ route('backoffice.stock.warehouse_in') }}" data-stock-operation-form data-operation-type="warehouse_in" data-requires-technician="false">
                         @csrf

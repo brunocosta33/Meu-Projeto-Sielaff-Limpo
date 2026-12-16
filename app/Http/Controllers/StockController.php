@@ -27,11 +27,16 @@ class StockController extends Controller
     {
         $query = Item::query()
             ->withSum('technicianStocks as technician_stock_total', 'quantity')
+            ->with(['technicianStocks' => fn ($q) => $q->where('quantity', '>', 0)->with('technician:id,name')])
             ->pesquisa($request->q)
             ->orderBy('reference');
 
         if ($request->filled('is_active')) {
             $query->where('is_active', $request->is_active === '1');
+        }
+
+        if ($request->boolean('com_stock')) {
+            $query->comStock();
         }
 
         $items = $query->get();
@@ -173,7 +178,7 @@ class StockController extends Controller
         abort_unless($this->canManageWarehouse(), 403);
 
         return Excel::download(
-            new StockItemsExport($request->only(['q', 'is_active'])),
+            new StockItemsExport($request->only(['q', 'is_active', 'com_stock'])),
             'stock_armazem_' . now()->format('Ymd_His') . '.xlsx'
         );
     }
