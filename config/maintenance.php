@@ -5,12 +5,16 @@ return [
     // O que se contrata é sempre o mês. Aqui diz-se quantos meses antes e depois dele a
     // manutenção ainda conta como feita a tempo: [antes, depois]. O fim desse prazo é a
     // data limite; passada ela, a manutenção fica "Em atraso".
-    //   Sonae: tem de ser feita no próprio mês.
+    //   Sonae: até ao fim do próprio mês (mais cedo também conta, ver cedo_conta_a_tempo).
     //   Lidl (e as lojas sem cliente definido): pode ser um mês antes ou um mês depois.
     'tolerancia_meses' => [
         'sonae' => [0, 0],
         'default' => [1, 1],
     ],
+
+    // Clientes em que fazer mais cedo (antes do prazo) também conta como feita a tempo:
+    // na Sonae o que não pode é passar do mês contratado.
+    'cedo_conta_a_tempo' => ['sonae'],
 
     // Marcar como "Próxima" quando o prazo abre dentro destes dias
     'upcoming_days' => 30,

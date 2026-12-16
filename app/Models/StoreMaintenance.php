@@ -77,7 +77,11 @@ class StoreMaintenance extends Model
         [$start, $end] = $this->window($year);
 
         if ($record) {
-            return $record->data_realizada->between($start, $end) ? 'feita' : 'feita_fora';
+            // Feita a tempo: dentro do prazo, ou antes dele nos clientes em que mais cedo também conta (Sonae)
+            $cedoConta = in_array($this->store?->clienteKey(), config('maintenance.cedo_conta_a_tempo', []), true);
+            $aTempo = $record->data_realizada->lte($end) && ($cedoConta || $record->data_realizada->gte($start));
+
+            return $aTempo ? 'feita' : 'feita_fora';
         }
         if ($today->gt($end)) {
             return 'atrasada';
