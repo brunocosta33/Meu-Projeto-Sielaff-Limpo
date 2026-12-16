@@ -26,6 +26,10 @@ class TechnicianStocksExport implements FromCollection, WithHeadings, WithStyles
             ->whereIn('technician_id', $technicianIds)
             ->orderBy('technician_id')
             ->get()
+            // Por técnico e, dentro de cada um, por ordem crescente do código da peça
+            ->sort(fn ($a, $b) => ($a->technician_id <=> $b->technician_id)
+                ?: strnatcmp((string) ($a->item->reference ?? ''), (string) ($b->item->reference ?? '')))
+            ->values()
             ->map(function (TechnicianItemStock $stock) {
                 return [
                     __('Técnico') => $stock->technician->name ?? $stock->technician->email ?? '',

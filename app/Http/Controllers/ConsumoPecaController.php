@@ -71,7 +71,8 @@ class ConsumoPecaController extends Controller
         $item = Item::findOrFail($dados['item_id']);
 
         // A mesma peça outra vez soma à linha que já lá está (se ainda se puder mexer e não for de uma visita anterior)
-        $existente = $pedido->consumos()->where('item_id', $item->id)->get()->first(fn ($c) => $c->editavel() && !$c->data);
+        // (só numa linha que já conta para o stock: as registadas antes de 16/12 não mexem no stock)
+        $existente = $pedido->consumos()->where('item_id', $item->id)->get()->first(fn ($c) => $c->editavel() && !$c->data && $c->conta_stock);
         if ($existente) {
             $existente->update(['quantidade' => $existente->quantidade + $dados['quantidade'], 'updated_by' => auth()->id()]);
         } else {

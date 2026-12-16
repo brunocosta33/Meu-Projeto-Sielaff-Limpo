@@ -165,6 +165,8 @@ class StockController extends Controller
             ->where('quantity', '!=', 0)
             ->whereIn('technician_id', $technicians->pluck('id'))
             ->get()
+            // Por ordem crescente do código da peça
+            ->sortBy(fn ($stock) => (string) ($stock->item->reference ?? ''), SORT_NATURAL)
             ->groupBy('technician_id');
 
         return view('backoffice.stock.technicians.index', [

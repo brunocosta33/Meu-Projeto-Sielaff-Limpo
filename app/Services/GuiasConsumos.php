@@ -32,6 +32,11 @@ class GuiasConsumos
         if (!ConsumoPeca::where('technical_request_id', $pedido->id)->exists()) {
             return;
         }
+        if ($pedido->wasChanged('assigned_technician_id')) {
+            // Peças registadas quando o pedido ainda não tinha técnico: saem agora do stock do técnico atribuído
+            ConsumoPeca::where('technical_request_id', $pedido->id)->where('conta_stock', true)->whereNull('stock_movement_id')
+                ->get()->each(fn ($consumo) => StockConsumos::acertar($consumo));
+        }
 
         $abertas = Guia::whereNull('fechada_em');
 
