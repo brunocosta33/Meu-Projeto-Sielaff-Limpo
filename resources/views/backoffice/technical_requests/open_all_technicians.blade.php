@@ -686,6 +686,16 @@
                                                         <i class="fa fa-map-marker-alt"></i> {{ $address }}
                                                     </div>
                                                 @endif
+                                                @if($technicalRequest->os_cliente)
+                                                    <div class="open-tech-address" title="{{ __('Nº da OS do cliente') }}">
+                                                        <i class="fa fa-file-alt"></i> OS {{ $technicalRequest->os_cliente }}
+                                                    </div>
+                                                @endif
+                                                @if($technicalRequest->call_cliente)
+                                                    <div class="open-tech-address" title="{{ __('Nº da call') }}">
+                                                        <i class="fa fa-headset"></i> Call {{ $technicalRequest->call_cliente }}
+                                                    </div>
+                                                @endif
                                             </td>
                                             <td data-label="{{ __('Região') }}">
                                                 @if($technicalRequest->zona)
