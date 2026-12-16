@@ -552,6 +552,10 @@
 
     }
 
+    /* Nº da OS e nº da call do cliente: com cor, para se verem logo */
+    .open-codigo { display: inline-block; font-size: .78rem; font-weight: 700; border-radius: 6px; padding: .1rem .45rem; border: 1px solid; white-space: nowrap; }
+    .open-codigo-os { background: #ccfbf1; color: #0f766e; border-color: #5eead4; }
+    .open-codigo-call { background: #ede9fe; color: #5b21b6; border-color: #c4b5fd; }
 </style>
 @endsection
 
@@ -687,14 +691,14 @@
                                                     </div>
                                                 @endif
                                                 @if($technicalRequest->os_cliente)
-                                                    <div class="open-tech-address" title="{{ __('Nº da OS do cliente') }}">
+                                                    <div class="mt-1"><span class="open-codigo open-codigo-os" title="{{ __('Nº da OS do cliente') }}">
                                                         <i class="fa fa-file-alt"></i> OS {{ $technicalRequest->os_cliente }}
-                                                    </div>
+                                                    </span></div>
                                                 @endif
                                                 @if($technicalRequest->call_cliente)
-                                                    <div class="open-tech-address" title="{{ __('Nº da call') }}">
+                                                    <div class="mt-1"><span class="open-codigo open-codigo-call" title="{{ __('Nº da call') }}">
                                                         <i class="fa fa-headset"></i> Call {{ $technicalRequest->call_cliente }}
-                                                    </div>
+                                                    </span></div>
                                                 @endif
                                             </td>
                                             <td data-label="{{ __('Região') }}">
