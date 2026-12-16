@@ -1,4 +1,10 @@
 {
+    "Excel e, por cliente e por loja, as folhas de serviço, as fotografias e o PDF das fotografias": "Excel y, por cliente y tienda, las hojas de servicio, las fotos y el PDF de las fotos",
+    "feita": "hecha",
+    "fotografias": "fotos",
+    "folhas de servico": "hojas de servicio",
+    "LEIA-ME": "LEAME",
+    "Estas lojas ainda não levam o PDF das fotografias (demorava demasiado de uma vez). Volte a exportar: os PDFs já feitos ficam guardados e a próxima exportação completa.": "Estas tiendas aún no llevan el PDF de las fotos (tardaba demasiado de una vez). Vuelva a exportar: los PDF ya hechos se guardan y la próxima exportación los completa.",
     "Atenção: não tinha esta peça no stock da carrinha (tinha :n). Ficou registada e o coordenador foi avisado.": "Atención: no tenía esta pieza en el stock de la furgoneta (tenía :n). Quedó registrada y se avisó al coordinador.",
     "Atenção: :nome não tinha esta peça no stock da carrinha (tinha :n). Ficou registada e o coordenador foi avisado.": "Atención: :nome no tenía esta pieza en el stock de la furgoneta (tenía :n). Quedó registrada y se avisó al coordinador.",
     "Alertas marcados como vistos.": "Alertas marcadas como vistas.",

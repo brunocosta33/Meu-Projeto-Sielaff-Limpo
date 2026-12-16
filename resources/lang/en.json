@@ -1,4 +1,10 @@
 {
+    "Excel e, por cliente e por loja, as folhas de serviço, as fotografias e o PDF das fotografias": "Excel plus, by client and store, the service sheets, the photos and the photos PDF",
+    "feita": "done",
+    "fotografias": "photos",
+    "folhas de servico": "service sheets",
+    "LEIA-ME": "README",
+    "Estas lojas ainda não levam o PDF das fotografias (demorava demasiado de uma vez). Volte a exportar: os PDFs já feitos ficam guardados e a próxima exportação completa.": "These stores do not have the photos PDF yet (it took too long in one go). Export again: the PDFs already made are kept and the next export completes them.",
     "Atenção: não tinha esta peça no stock da carrinha (tinha :n). Ficou registada e o coordenador foi avisado.": "Note: you did not have this part in your van stock (you had :n). It was recorded and the coordinator was notified.",
     "Atenção: :nome não tinha esta peça no stock da carrinha (tinha :n). Ficou registada e o coordenador foi avisado.": "Note: :nome did not have this part in the van stock (had :n). It was recorded and the coordinator was notified.",
     "Alertas marcados como vistos.": "Alerts marked as seen.",

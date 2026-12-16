@@ -185,7 +185,7 @@
                     <i class="fa fa-file-excel"></i> {{ __('Excel') }}
                 </a>
                 <a class="btn btn-outline-primary btn-sm" href="{{ route('backoffice.maintenances.export.zip', ['ano' => $year] + $filters) }}"
-                   title="{{ __('Excel mais as folhas de serviço e as fotografias') }}">
+                   title="{{ __('Excel e, por cliente e por loja, as folhas de serviço, as fotografias e o PDF das fotografias') }}">
                     <i class="fa fa-file-archive"></i> {{ __('Excel + anexos') }}
                 </a>
             </div>

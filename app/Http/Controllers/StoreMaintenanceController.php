@@ -435,27 +435,132 @@ class StoreMaintenanceController extends Controller
             Excel::raw(new StoreMaintenancesExport($linhas, $year), ExcelFormat::XLSX)
         );
 
+        // Uma pasta por cliente e, dentro, uma por loja com a data em que foi feita:
+        // as folhas de serviço, as fotografias e o PDF das fotografias (o que se envia ao cliente)
+        @ini_set('memory_limit', '1024M');
+        @set_time_limit(0);
+        $inicio = microtime(true);
+        $semPdf = [];
         foreach ($linhas as $linha) {
-            foreach ($linha->record?->files ?? [] as $ficheiro) {
-                $origem = Storage::disk(self::DISK)->path($ficheiro->path);
-
-                if (!is_file($origem)) {
-                    continue;
-                }
-
-                $zip->addFile($origem, sprintf(
-                    'anexos/%s/%s/%d-%s',
-                    self::nomeSeguro($linha->store->codigo_loja . ' ' . $linha->store->nome_loja),
-                    $ficheiro->tipo === 'foto' ? 'fotografias' : 'folhas de servico',
-                    $ficheiro->id,
-                    self::nomeSeguro($ficheiro->nome)
-                ));
+            $record = $linha->record;
+            if (!$record || $record->files->isEmpty()) {
+                continue;
             }
+            $loja = $linha->store;
+            $pasta = sprintf(
+                '%s/%s (%s %s)',
+                self::nomeSeguro(config('maintenance.clients.' . $loja->clienteKey() . '.label') ?? __('Outros')),
+                self::nomeSeguro($loja->codigo_loja . ' - ' . $loja->nome_loja),
+                __('feita'),
+                $record->data_realizada->format('d-m-Y')
+            );
+
+            foreach ($record->files as $ficheiro) {
+                $origem = Storage::disk(self::DISK)->path($ficheiro->path);
+                if (is_file($origem)) {
+                    $zip->addFile($origem, sprintf(
+                        '%s/%s/%d-%s',
+                        $pasta,
+                        $ficheiro->tipo === 'foto' ? __('fotografias') : __('folhas de servico'),
+                        $ficheiro->id,
+                        self::nomeSeguro($ficheiro->nome)
+                    ));
+                }
+            }
+
+            if ($record->files->where('tipo', 'foto')->isNotEmpty()) {
+                // Os PDFs demoram: os já feitos ficam guardados; se o tempo acabar, a próxima exportação completa
+                $pdf = microtime(true) - $inicio < self::SEGUNDOS_PDFS_ZIP ? $this->pdfFotografias($record) : null;
+                if ($pdf) {
+                    $zip->addFile($pdf, $pasta . '/' . __('fotografias') . '.pdf');
+                } else {
+                    $semPdf[] = $pasta;
+                }
+            }
+        }
+
+        if ($semPdf) {
+            $zip->addFromString(__('LEIA-ME') . '.txt', __('Estas lojas ainda não levam o PDF das fotografias (demorava demasiado de uma vez). Volte a exportar: os PDFs já feitos ficam guardados e a próxima exportação completa.')
+                . "\r\n\r\n" . implode("\r\n", $semPdf) . "\r\n");
         }
 
         $zip->close();
 
         return response()->download($caminho, 'manutencoes-' . $year . '.zip')->deleteFileAfterSend();
+    }
+
+    /** Quanto tempo a exportação ZIP pode gastar a fazer PDFs de fotografias (o resto fica para a seguinte). */
+    private const SEGUNDOS_PDFS_ZIP = 40;
+
+    /**
+     * O PDF das fotografias de uma manutenção feita (duas por página, com a loja, a data e o técnico no topo),
+     * guardado em disco: só se volta a fazer quando as fotografias mudam. Null se nenhuma der para pôr em PDF.
+     */
+    private function pdfFotografias(StoreMaintenanceRecord $record): ?string
+    {
+        $record->loadMissing(['maintenance.store.machines', 'technician', 'files']);
+        $fotos = $record->files->where('tipo', 'foto')->sortBy('id');
+        if ($fotos->isEmpty()) {
+            return null;
+        }
+
+        $guardado = 'manutencoes/pdf-fotografias/' . $record->id . '-' . md5($fotos->pluck('id')->implode(',') . '|' . $record->data_realizada) . '.pdf';
+        if (Storage::disk(self::DISK)->exists($guardado)) {
+            return Storage::disk(self::DISK)->path($guardado);
+        }
+
+        $imagens = [];
+        $deFora = [];
+        foreach ($fotos as $foto) {
+            $imagem = Storage::disk(self::DISK)->exists($foto->path)
+                ? PdfFotografias::imagem(Storage::disk(self::DISK)->path($foto->path))
+                : null;
+            $imagem ? $imagens[] = $imagem : $deFora[] = $foto->nome;
+        }
+
+        if (!$imagens) {
+            return null;
+        }
+
+        $loja = $record->maintenance->store;
+        $nomeLoja = trim($loja->codigo_loja . ' — ' . $loja->nome_loja . ($loja->cidade ? ' (' . $loja->cidade . ')' : ''));
+        $titulo = __('Manutenção anual :ano', ['ano' => $record->ano]);
+        $linhas = [
+            $nomeLoja,
+            __('Feita em :data', ['data' => $record->data_realizada->format('d/m/Y')])
+                . ($record->technician ? ' · ' . __('Técnico') . ': ' . $record->technician->name : ''),
+        ];
+        $maquinas = $loja->machines->whereNull('deleted_at')->sortBy('serial_number')
+            ->map(fn ($m) => trim($m->serial_number . ' ' . ($m->descricao ?: $m->modelo)))->filter()->implode(' · ');
+        if ($maquinas !== '') {
+            $linhas[] = __('Máquinas') . ': ' . $maquinas;
+        }
+        $avisos = $deFora ? [__('Não foi possível incluir (formato HEIC): :nomes', ['nomes' => implode(', ', $deFora)])] : [];
+
+        $logo = \App\Models\Base::logo();
+        $logoImagem = $logo && $logo->url && $logo->file
+            ? PdfFotografias::imagem(public_path(ltrim($logo->url, '/') . $logo->file), 600)
+            : null;
+
+        $pdf = PdfFotografias::gerar(
+            $titulo,
+            $linhas,
+            $titulo . ' · ' . $loja->codigo_loja . ' — ' . $loja->nome_loja,
+            $imagens,
+            $logoImagem,
+            $avisos,
+            __('Página :n de :total')
+        );
+
+        // As versões antigas deste PDF já não servem
+        foreach (Storage::disk(self::DISK)->files('manutencoes/pdf-fotografias') as $antigo) {
+            if (str_starts_with(basename($antigo), $record->id . '-')) {
+                Storage::disk(self::DISK)->delete($antigo);
+            }
+        }
+        Storage::disk(self::DISK)->put($guardado, $pdf);
+
+        return Storage::disk(self::DISK)->path($guardado);
     }
 
     /** O ano e as linhas filtradas, para as duas exportações. */
@@ -517,54 +622,18 @@ class StoreMaintenanceController extends Controller
         $fotos = $record->files->where('tipo', 'foto')->sortBy('id');
         abort_if($fotos->isEmpty(), 404);
 
-        // Fotografias do telemóvel ocupam muita memória enquanto se reduzem
         @ini_set('memory_limit', '512M');
         @set_time_limit(180);
 
-        $imagens = [];
-        $deFora = [];
-        foreach ($fotos as $foto) {
-            $imagem = Storage::disk(self::DISK)->exists($foto->path)
-                ? PdfFotografias::imagem(Storage::disk(self::DISK)->path($foto->path))
-                : null;
-            $imagem ? $imagens[] = $imagem : $deFora[] = $foto->nome;
-        }
-
-        if (!$imagens) {
+        $caminho = $this->pdfFotografias($record);
+        if (!$caminho) {
             flash(__('As fotografias desta manutenção estão num formato que não dá para pôr em PDF (HEIC). Abra-as uma a uma no site.'))->warning();
 
             return back();
         }
 
         $loja = $record->maintenance->store;
-        $nomeLoja = trim($loja->codigo_loja . ' — ' . $loja->nome_loja . ($loja->cidade ? ' (' . $loja->cidade . ')' : ''));
-        $titulo = __('Manutenção anual :ano', ['ano' => $record->ano]);
-        $linhas = [
-            $nomeLoja,
-            __('Feita em :data', ['data' => $record->data_realizada->format('d/m/Y')])
-                . ($record->technician ? ' · ' . __('Técnico') . ': ' . $record->technician->name : ''),
-        ];
-        $maquinas = $loja->machines->whereNull('deleted_at')->sortBy('serial_number')
-            ->map(fn ($m) => trim($m->serial_number . ' ' . ($m->descricao ?: $m->modelo)))->filter()->implode(' · ');
-        if ($maquinas !== '') {
-            $linhas[] = __('Máquinas') . ': ' . $maquinas;
-        }
-        $avisos = $deFora ? [__('Não foi possível incluir (formato HEIC): :nomes', ['nomes' => implode(', ', $deFora)])] : [];
-
-        $logo = \App\Models\Base::logo();
-        $logoImagem = $logo && $logo->url && $logo->file
-            ? PdfFotografias::imagem(public_path(ltrim($logo->url, '/') . $logo->file), 600)
-            : null;
-
-        $pdf = PdfFotografias::gerar(
-            $titulo,
-            $linhas,
-            $titulo . ' · ' . $loja->codigo_loja . ' — ' . $loja->nome_loja,
-            $imagens,
-            $logoImagem,
-            $avisos,
-            __('Página :n de :total')
-        );
+        $pdf = file_get_contents($caminho);
         $nome = \Illuminate\Support\Str::slug('manutencao ' . $record->ano . ' ' . $loja->codigo_loja . ' ' . $loja->nome_loja . ' fotografias') . '.pdf';
 
         return response($pdf, 200, [
