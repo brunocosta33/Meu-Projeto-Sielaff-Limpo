@@ -1,10 +1,15 @@
-{{-- O nº da ordem de serviço do cliente e o contacto na loja: a hotline preenche ao abrir (opcional);
+{{-- O nº da ordem de serviço e o nº da call do cliente, e o contacto na loja: a hotline preenche ao abrir (opcional);
      o técnico vê, e toca no telefone para ligar. --}}
 @if($canManageAll ?? true)
     <div class="form-group mb-3">
         <label for="os_cliente">{{ __('Nº da OS do cliente') }} <span class="text-muted font-weight-normal">({{ __('opcional') }})</span></label>
         <input type="text" name="os_cliente" id="os_cliente" maxlength="60" value="{{ old('os_cliente', $technicalRequest->os_cliente ?? '') }}"
                class="form-control @error('os_cliente') is-invalid @enderror" placeholder="{{ __('Ex.: nº da ordem de serviço da Lidl ou da Sonae') }}">
+    </div>
+    <div class="form-group mb-3">
+        <label for="call_cliente">{{ __('Nº da call') }} <span class="text-muted font-weight-normal">({{ __('opcional') }})</span></label>
+        <input type="text" name="call_cliente" id="call_cliente" maxlength="60" value="{{ old('call_cliente', $technicalRequest->call_cliente ?? '') }}"
+               class="form-control @error('call_cliente') is-invalid @enderror" placeholder="{{ __('Ex.: nº da call da Lidl ou da Sonae') }}">
     </div>
     <div class="form-group mb-3">
         <label class="d-block mb-1">{{ __('Contacto na loja') }} <span class="text-muted font-weight-normal">({{ __('opcional') }})</span></label>
@@ -24,6 +29,12 @@
         <div class="mb-3">
             <label class="font-weight-bold d-block">{{ __('Nº da OS do cliente') }}</label>
             <div class="text-muted">{{ $technicalRequest->os_cliente }}</div>
+        </div>
+    @endif
+    @if($technicalRequest->call_cliente ?? null)
+        <div class="mb-3">
+            <label class="font-weight-bold d-block">{{ __('Nº da call') }}</label>
+            <div class="text-muted">{{ $technicalRequest->call_cliente }}</div>
         </div>
     @endif
     @if(($technicalRequest->contacto_nome ?? null) || ($technicalRequest->contacto_telefone ?? null))

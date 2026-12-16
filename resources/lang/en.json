@@ -1,4 +1,6 @@
 {
+    "Nº da call": "Call no.",
+    "Ex.: nº da call da Lidl ou da Sonae": "E.g.: Lidl or Sonae call number",
     "Não tem esta peça no seu stock.": "You do not have this part in your stock.",
     ":nome não tem esta peça no stock.": ":nome does not have this part in stock.",
     "Só tem :n desta peça no seu stock.": "You only have :n of this part in your stock.",

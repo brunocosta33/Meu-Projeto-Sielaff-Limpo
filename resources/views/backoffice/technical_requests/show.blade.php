@@ -653,6 +653,12 @@
                                     <div class="technical-request-field-value">{{ $request->os_cliente }}</div>
                                 </div>
                             @endif
+                            @if($request->call_cliente)
+                                <div class="technical-request-field">
+                                    <div class="technical-request-field-label">{{ __('Nº da call') }}</div>
+                                    <div class="technical-request-field-value">{{ $request->call_cliente }}</div>
+                                </div>
+                            @endif
                             @if($request->contacto_nome || $request->contacto_telefone)
                                 <div class="technical-request-field">
                                     <div class="technical-request-field-label">{{ __('Contacto na loja') }}</div>

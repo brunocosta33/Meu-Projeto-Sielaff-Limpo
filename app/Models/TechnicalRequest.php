@@ -35,6 +35,7 @@ class TechnicalRequest extends Model
         'tipo_avaria',
         'estado_limpeza',
         'os_cliente',
+        'call_cliente',
         'contacto_nome',
         'contacto_telefone',
     ];

@@ -78,7 +78,7 @@ class TechnicalRequestsExport implements FromCollection, WithHeadings, WithEvent
     public function columnWidths(): array
     {
         return ['A' => 8, 'B' => 12, 'C' => 12, 'D' => 30, 'E' => 16, 'F' => 10, 'G' => 18, 'H' => 22,
-            'I' => 20, 'J' => 16, 'K' => 48, 'L' => 12, 'M' => 15, 'N' => 20, 'O' => 17, 'P' => 17, 'Q' => 40, 'R' => 26, 'S' => 11, 'T' => 18, 'U' => 30, 'V' => 12];
+            'I' => 20, 'J' => 16, 'K' => 48, 'L' => 12, 'M' => 15, 'N' => 20, 'O' => 17, 'P' => 17, 'Q' => 40, 'R' => 26, 'S' => 11, 'T' => 18, 'U' => 18, 'V' => 30, 'W' => 12];
     }
 
     public function columnFormats(): array
@@ -102,6 +102,7 @@ class TechnicalRequestsExport implements FromCollection, WithHeadings, WithEvent
                     ->orWhere('descricao_problema', 'like', '%' . $term . '%')
                     ->orWhere('observacoes', 'like', '%' . $term . '%')
                     ->orWhere('os_cliente', 'like', '%' . $term . '%')
+                    ->orWhere('call_cliente', 'like', '%' . $term . '%')
                     ->orWhere('contacto_nome', 'like', '%' . $term . '%')
                     ->orWhereHas('assignedTechnician', function (Builder $technicianQuery) use ($term) {
                         $technicianQuery->where('name', 'like', '%' . $term . '%')
@@ -228,6 +229,7 @@ class TechnicalRequestsExport implements FromCollection, WithHeadings, WithEvent
                 $req->tipo_avaria ? __(TechnicalRequest::TIPOS_AVARIA[$req->tipo_avaria] ?? $req->tipo_avaria) : '',
                 $req->estado_limpeza ?: null,
                 $req->os_cliente,
+                $req->call_cliente,
                 trim(implode(' · ', array_filter([$req->contacto_nome, $req->contacto_telefone]))),
                 $req->visitas_count ?: null,
             ];
@@ -241,7 +243,7 @@ class TechnicalRequestsExport implements FromCollection, WithHeadings, WithEvent
             __('Nºs de série'), __('Modelos'), __('Tipo de Serviço'), __('Origem'), __('Descrição'),
             __('Prioridade'), __('Estado'), __('Responsável atribuído'),
             __('Data Agendamento'), __('Data Resolução'), __('Observações'),
-            __('Categoria'), __('Limpeza (1-5)'), __('Nº da OS do cliente'), __('Contacto na loja'), __('Visitas sem concluir'),
+            __('Categoria'), __('Limpeza (1-5)'), __('Nº da OS do cliente'), __('Nº da call'), __('Contacto na loja'), __('Visitas sem concluir'),
         ];
     }
 

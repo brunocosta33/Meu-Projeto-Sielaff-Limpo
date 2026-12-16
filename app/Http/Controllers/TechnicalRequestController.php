@@ -76,6 +76,7 @@ class TechnicalRequestController extends Controller
                     ->orWhere('descricao_problema', 'like', '%' . $term . '%')
                     ->orWhere('observacoes', 'like', '%' . $term . '%')
                     ->orWhere('os_cliente', 'like', '%' . $term . '%')
+                    ->orWhere('call_cliente', 'like', '%' . $term . '%')
                     ->orWhere('contacto_nome', 'like', '%' . $term . '%')
                     ->orWhereHas('assignedTechnician', function ($technicianQuery) use ($term) {
                         $technicianQuery->where('name', 'like', '%' . $term . '%')
@@ -717,6 +718,7 @@ class TechnicalRequestController extends Controller
             'tipo_avaria' => 'nullable|in:' . implode(',', array_keys(TechnicalRequest::TIPOS_AVARIA)),
             'estado_limpeza' => 'nullable|integer|between:1,5',
             'os_cliente' => 'nullable|string|max:60',
+            'call_cliente' => 'nullable|string|max:60',
             'contacto_nome' => 'nullable|string|max:100',
             'contacto_telefone' => 'nullable|string|max:40',
         ]);
