@@ -408,6 +408,11 @@ Route::group(['middleware' => ['auth', 'restrictTechnicianAccess']], function ()
         Route::post('/importar/prever', [StockImportController::class, 'preview'])->name('import.preview');
         Route::post('/importar/aplicar', [StockImportController::class, 'apply'])->name('import.apply');
         Route::post('/importar/cancelar', [StockImportController::class, 'cancel'])->name('import.cancel');
+        // Ficheiros de stock da Alemanha (Lagerbestand): cada um deixa o armazém ou a carrinha de um técnico igual ao ficheiro
+        Route::post('/importar/lagerbestand', [StockImportController::class, 'lagerPrever'])->name('import.lager.preview');
+        Route::post('/importar/lagerbestand/destinos', [StockImportController::class, 'lagerDestinos'])->name('import.lager.destinos');
+        Route::post('/importar/lagerbestand/aplicar', [StockImportController::class, 'lagerAplicar'])->name('import.lager.apply');
+        Route::post('/importar/lagerbestand/cancelar', [StockImportController::class, 'lagerCancelar'])->name('import.lager.cancel');
         Route::get('/items/create', [StockController::class, 'create'])->name('items.create');
         Route::post('/items', [StockController::class, 'store'])->name('items.store');
         Route::get('/items/{item}/edit', [StockController::class, 'edit'])->name('items.edit');

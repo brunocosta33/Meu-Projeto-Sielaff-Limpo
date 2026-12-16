@@ -28,7 +28,6 @@ class UpsertItemRequest extends FormRequest
             'modelos' => 'nullable|array',
             'modelos.*' => ['nullable', Rule::in(array_keys(\App\Models\Item::MODELOS))],
             'warehouse_stock' => 'nullable|integer|min:0',
-            'minimum_stock' => 'required|integer|min:0',
             'is_active' => 'nullable|boolean',
             'imagem' => 'nullable|file|mimes:jpg,jpeg,png,webp,gif|max:15360',
             'remover_imagem' => 'nullable|boolean',

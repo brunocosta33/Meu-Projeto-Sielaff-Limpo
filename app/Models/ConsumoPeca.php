@@ -14,13 +14,30 @@ class ConsumoPeca extends Model
 
     protected $fillable = [
         'technical_request_id', 'guia_id', 'item_id', 'referencia', 'descricao', 'quantidade',
-        'user_id', 'store_id', 'data', 'created_by', 'updated_by',
+        'user_id', 'store_id', 'data', 'created_by', 'updated_by', 'conta_stock', 'stock_movement_id',
     ];
 
     protected $casts = [
         'quantidade' => 'decimal:2',
         'data' => 'datetime',
+        'conta_stock' => 'boolean',
     ];
+
+    /**
+     * As peças registadas daqui para a frente saem do stock do técnico (ver StockConsumos);
+     * as que já estavam registadas antes não mexem no stock. Sem stock no site, não deixa gravar.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (ConsumoPeca $consumo) {
+            if (!$consumo->exists) {
+                $consumo->conta_stock = true;
+            }
+            \App\Services\StockConsumos::verificar($consumo);
+        });
+        static::saved(fn (ConsumoPeca $consumo) => \App\Services\StockConsumos::acertar($consumo));
+        static::deleted(fn (ConsumoPeca $consumo) => \App\Services\StockConsumos::desfazer($consumo));
+    }
 
     public function pedido()
     {

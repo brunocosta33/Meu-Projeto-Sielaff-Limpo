@@ -26,10 +26,6 @@ class StockItemsExport implements FromCollection, WithHeadings, WithStyles
             $query->where('is_active', $this->filters['is_active'] === '1');
         }
 
-        if (!empty($this->filters['low_stock'])) {
-            $query->whereColumn('warehouse_stock', '<=', 'minimum_stock');
-        }
-
         return $query->get()->map(function (Item $item) {
             $technicianStockTotal = (int) ($item->technician_stock_total ?? 0);
 
@@ -37,7 +33,6 @@ class StockItemsExport implements FromCollection, WithHeadings, WithStyles
                 __('Referência') => $item->reference,
                 __('Nome') => $item->name,
                 __('Stock Armazém') => $item->warehouse_stock,
-                __('Stock Mínimo') => $item->minimum_stock,
                 __('Stock Técnicos') => $technicianStockTotal,
                 __('Stock Total') => (int) $item->warehouse_stock + $technicianStockTotal,
             ];
@@ -46,7 +41,7 @@ class StockItemsExport implements FromCollection, WithHeadings, WithStyles
 
     public function headings(): array
     {
-        return [__('Referência'), __('Nome'), __('Stock Armazém'), __('Stock Mínimo'), __('Stock Técnicos'), __('Stock Total')];
+        return [__('Referência'), __('Nome'), __('Stock Armazém'), __('Stock Técnicos'), __('Stock Total')];
     }
 
     public function styles(Worksheet $sheet)

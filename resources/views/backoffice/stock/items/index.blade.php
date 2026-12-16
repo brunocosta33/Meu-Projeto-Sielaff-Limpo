@@ -37,7 +37,7 @@
                             <a href="{{ route('backoffice.stock.import.index') }}" class="btn btn-outline-primary">
                                 <i class="fas fa-file-import mr-1"></i>{{ __('Importar') }}
                             </a>
-                            <a href="{{ route('backoffice.stock.export.items', request()->only(['q', 'is_active', 'low_stock'])) }}" class="btn btn-outline-success">
+                            <a href="{{ route('backoffice.stock.export.items', request()->only(['q', 'is_active'])) }}" class="btn btn-outline-success">
                                 <i class="fas fa-file-excel mr-1"></i>{{ __('Exportar armazém') }}
                             </a>
                         @endif
@@ -75,16 +75,10 @@
                             <div class="h3 mb-0" data-summary-field="total_stock">{{ $summary['total_stock'] }}</div>
                         </div>
                     </div>
-                    <div class="col-md-6 col-xl mb-3">
-                        <div class="border rounded p-3 h-100 {{ $summary['low_stock'] > 0 ? 'bg-warning' : 'bg-light' }}" data-summary-card="low_stock">
-                            <div class="text-muted small text-uppercase">{{ __('Abaixo do mínimo') }}</div>
-                            <div class="h3 mb-0" data-summary-field="low_stock">{{ $summary['low_stock'] }}</div>
-                        </div>
-                    </div>
                 </div>
 
                 <form method="GET" action="{{ route('backoffice.stock.items.index') }}" class="row mt-2">
-                    <div class="col-md-5 mb-2">
+                    <div class="col-md-7 mb-2">
                         <input type="text" name="q" value="{{ request('q') }}" class="form-control" placeholder="{{ __('Pesquisar por referência, nome ou descrição') }}">
                     </div>
                     <div class="col-md-3 mb-2">
@@ -93,12 +87,6 @@
                             <option value="1" {{ request('is_active') === '1' ? 'selected' : '' }}>{{ __('Só ativas') }}</option>
                             <option value="0" {{ request('is_active') === '0' ? 'selected' : '' }}>{{ __('Só inativas') }}</option>
                         </select>
-                    </div>
-                    <div class="col-md-2 mb-2">
-                        <div class="form-check border rounded px-3 py-2 h-100 d-flex align-items-center">
-                            <input class="form-check-input mt-0 mr-2" type="checkbox" name="low_stock" value="1" id="low_stock" {{ request()->boolean('low_stock') ? 'checked' : '' }}>
-                            <label class="form-check-label" for="low_stock">{{ __('Só baixo stock') }}</label>
-                        </div>
                     </div>
                     <div class="col-md-2 mb-2 d-flex">
                         <button class="btn btn-primary w-100 mr-2" type="submit">{{ __('Filtrar') }}</button>
@@ -126,7 +114,6 @@
                                 <th>{{ __('Referência') }}</th>
                                 <th>{{ __('Nome') }}</th>
                                 <th>{{ __('Armazém') }}</th>
-                                <th>{{ __('Mínimo') }}</th>
                                 <th>{{ __('Técnicos') }}</th>
                                 <th>{{ __('Total') }}</th>
                                 <th>{{ __('Estado') }}</th>
@@ -140,7 +127,6 @@
                                 @php
                                     $technicianStockTotal = (int) ($item->technician_stock_total ?? 0);
                                     $totalStock = (int) $item->warehouse_stock + $technicianStockTotal;
-                                    $isLow = $item->warehouse_stock <= $item->minimum_stock;
                                 @endphp
                                 <tr data-item-row="{{ $item->id }}">
                                     <td>
@@ -162,9 +148,8 @@
                                     </td>
                                     <td>{{ $item->name }}</td>
                                     <td>
-                                        <span class="badge {{ $isLow ? 'badge-warning' : 'badge-primary' }} px-3 py-2" data-item-field="warehouse_stock">{{ $item->warehouse_stock }}</span>
+                                        <span class="badge badge-primary px-3 py-2" data-item-field="warehouse_stock">{{ $item->warehouse_stock }}</span>
                                     </td>
-                                    <td data-item-field="minimum_stock">{{ $item->minimum_stock }}</td>
                                     <td data-item-field="technician_stock_total">{{ $technicianStockTotal }}</td>
                                     <td>
                                         <strong data-item-field="total_stock">{{ $totalStock }}</strong>
@@ -190,7 +175,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="{{ $canManageWarehouse ? 9 : 8 }}" class="text-center text-muted py-4">
+                                    <td colspan="{{ $canManageWarehouse ? 8 : 7 }}" class="text-center text-muted py-4">
                                         {{ __('Ainda não existem peças registadas.') }}
                                     </td>
                                 </tr>
@@ -367,11 +352,6 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
 
-        const lowStockCard = document.querySelector('[data-summary-card="low_stock"]');
-        if (lowStockCard) {
-            lowStockCard.classList.toggle('bg-warning', Number(summary.low_stock) > 0);
-            lowStockCard.classList.toggle('bg-light', Number(summary.low_stock) <= 0);
-        }
     }
 
     function updateItemRow(item) {
@@ -383,13 +363,6 @@ document.addEventListener('DOMContentLoaded', function () {
         const warehouseBadge = row.querySelector('[data-item-field="warehouse_stock"]');
         if (warehouseBadge) {
             warehouseBadge.textContent = item.warehouse_stock;
-            warehouseBadge.classList.toggle('badge-warning', item.is_low_stock);
-            warehouseBadge.classList.toggle('badge-primary', !item.is_low_stock);
-        }
-
-        const minimumStock = row.querySelector('[data-item-field="minimum_stock"]');
-        if (minimumStock) {
-            minimumStock.textContent = item.minimum_stock;
         }
 
         const technicianStock = row.querySelector('[data-item-field="technician_stock_total"]');

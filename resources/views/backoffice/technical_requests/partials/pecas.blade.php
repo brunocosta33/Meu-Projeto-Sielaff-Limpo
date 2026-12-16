@@ -74,6 +74,7 @@
             var resultados = caixa.querySelector('[data-pecas-resultados]');
             var token = (document.querySelector('meta[name="csrf-token"]') || {}).content;
 
+            // Devolve true se gravou; se não, mostra a razão (por exemplo, sem stock da peça) e devolve false
             var gravar = function (url, metodo, dados) {
                 return fetch(url, {
                     method: metodo,
@@ -81,17 +82,27 @@
                     headers: { 'X-CSRF-TOKEN': token, 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                     body: dados ? JSON.stringify(dados) : null
                 }).then(function (r) {
-                    if (!r.ok) { throw new Error(r.status); }
-                    return r.json();
+                    return r.json().catch(function () { return {}; }).then(function (j) {
+                        if (!r.ok) {
+                            var erros = j && j.errors ? Object.keys(j.errors).map(function (k) { return j.errors[k][0]; }) : [];
+                            throw new Error(erros[0] || textos.erro);
+                        }
+                        return j;
+                    });
                 }).then(function (j) {
                     if (typeof j.html === 'string') { lista.innerHTML = j.html; }
-                }).catch(function () { alert(textos.erro); });
+                    return true;
+                }).catch(function (e) { alert(e.message || textos.erro); return false; });
             };
 
             // Mudar a quantidade ou tirar uma peça da lista
             lista.addEventListener('change', function (e) {
                 var campo = e.target.closest('[data-quantidade]');
-                if (campo && +campo.value > 0) { gravar(campo.dataset.quantidade, 'PATCH', { quantidade: campo.value }); }
+                if (campo && +campo.value > 0) {
+                    gravar(campo.dataset.quantidade, 'PATCH', { quantidade: campo.value }).then(function (ok) {
+                        if (!ok) { campo.value = campo.defaultValue; }
+                    });
+                }
             });
             lista.addEventListener('keydown', function (e) {
                 if (e.key === 'Enter' && e.target.matches('[data-quantidade]')) { e.preventDefault(); e.target.blur(); }
@@ -128,9 +139,11 @@
                         if (e.key === 'Enter') { e.preventDefault(); linha.querySelector('[data-juntar]').click(); }
                     });
                     linha.querySelector('[data-juntar]').onclick = function () {
-                        gravar(caixa.dataset.adicionar, 'POST', { item_id: item.id, quantidade: +qtd.value || 1 }).then(function () {
-                            resultados.innerHTML = '';
-                            procura.value = '';
+                        gravar(caixa.dataset.adicionar, 'POST', { item_id: item.id, quantidade: +qtd.value || 1 }).then(function (ok) {
+                            if (ok) {
+                                resultados.innerHTML = '';
+                                procura.value = '';
+                            }
                         });
                     };
                     resultados.appendChild(linha);

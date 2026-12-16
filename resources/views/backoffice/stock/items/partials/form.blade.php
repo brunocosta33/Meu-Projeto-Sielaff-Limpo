@@ -87,15 +87,11 @@
         </div>
 
         <div class="form-row">
-            <div class="form-group col-md-4">
+            <div class="form-group col-md-6">
                 <label for="warehouse_stock">{{ __('Stock em armazém') }}</label>
                 <input type="number" min="0" name="warehouse_stock" id="warehouse_stock" class="form-control @error('warehouse_stock') is-invalid @enderror" value="{{ old('warehouse_stock', $item->warehouse_stock ?? 0) }}">
             </div>
-            <div class="form-group col-md-4">
-                <label for="minimum_stock">{{ __('Stock mínimo') }}</label>
-                <input type="number" min="0" name="minimum_stock" id="minimum_stock" class="form-control @error('minimum_stock') is-invalid @enderror" value="{{ old('minimum_stock', $item->minimum_stock ?? 0) }}" required>
-            </div>
-            <div class="form-group col-md-4 d-flex align-items-end">
+            <div class="form-group col-md-6 d-flex align-items-end">
                 <div class="form-check border rounded px-3 py-2 w-100">
                     <input type="hidden" name="is_active" value="0">
                     <input class="form-check-input" type="checkbox" value="1" id="is_active" name="is_active" {{ old('is_active', $item->is_active ?? true) ? 'checked' : '' }}>

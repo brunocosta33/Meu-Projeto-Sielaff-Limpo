@@ -34,10 +34,6 @@ class StockController extends Controller
             $query->where('is_active', $request->is_active === '1');
         }
 
-        if ($request->boolean('low_stock')) {
-            $query->whereColumn('warehouse_stock', '<=', 'minimum_stock');
-        }
-
         $items = $query->get();
 
         return view('backoffice.stock.items.index', [
@@ -51,7 +47,6 @@ class StockController extends Controller
                 'warehouse_stock' => $items->sum('warehouse_stock'),
                 'technician_stock' => $items->sum(fn ($item) => (int) ($item->technician_stock_total ?? 0)),
                 'total_stock' => $items->sum(fn ($item) => (int) $item->warehouse_stock + (int) ($item->technician_stock_total ?? 0)),
-                'low_stock' => $items->filter(fn ($item) => $item->warehouse_stock <= $item->minimum_stock)->count(),
             ],
             'canManageWarehouse' => $this->canManageWarehouse(),
         ]);
@@ -64,7 +59,6 @@ class StockController extends Controller
         return view('backoffice.stock.items.create', [
             'item' => new Item([
                 'warehouse_stock' => 0,
-                'minimum_stock' => 0,
                 'is_active' => true,
             ]),
         ]);
@@ -179,7 +173,7 @@ class StockController extends Controller
         abort_unless($this->canManageWarehouse(), 403);
 
         return Excel::download(
-            new StockItemsExport($request->only(['q', 'is_active', 'low_stock'])),
+            new StockItemsExport($request->only(['q', 'is_active'])),
             'stock_armazem_' . now()->format('Ymd_His') . '.xlsx'
         );
     }
@@ -497,7 +491,6 @@ class StockController extends Controller
             'description' => filled($request->description) ? trim((string) $request->description) : null,
             'modelos' => Item::limparModelos($request->input('modelos', [])),
             'warehouse_stock' => (int) ($request->warehouse_stock ?? 0),
-            'minimum_stock' => (int) $request->minimum_stock,
             'is_active' => $request->boolean('is_active', true),
         ];
     }
@@ -646,11 +639,9 @@ class StockController extends Controller
             'reference' => $item->reference,
             'name' => $item->name,
             'warehouse_stock' => $item->warehouse_stock,
-            'minimum_stock' => $item->minimum_stock,
             'technician_stock_total' => (int) ($item->technician_stock_total ?? 0),
             'total_stock' => (int) $item->warehouse_stock + (int) ($item->technician_stock_total ?? 0),
             'is_active' => (bool) $item->is_active,
-            'is_low_stock' => $item->warehouse_stock <= $item->minimum_stock,
         ];
     }
 
@@ -665,7 +656,6 @@ class StockController extends Controller
             'warehouse_stock' => $items->sum('warehouse_stock'),
             'technician_stock' => $items->sum(fn ($item) => (int) ($item->technician_stock_total ?? 0)),
             'total_stock' => $items->sum(fn ($item) => (int) $item->warehouse_stock + (int) ($item->technician_stock_total ?? 0)),
-            'low_stock' => $items->filter(fn ($item) => $item->warehouse_stock <= $item->minimum_stock)->count(),
         ];
     }
 }

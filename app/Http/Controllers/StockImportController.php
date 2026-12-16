@@ -3,7 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Item;
+use App\Models\User;
+use App\Support\Lagerbestand;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -23,7 +27,6 @@ class StockImportController extends Controller
         'codigo' => ['codigo', 'código', 'referencia', 'referência', 'reference', 'ref', 'code'],
         'nome' => ['nome', 'name', 'designacao', 'designação', 'artigo', 'descricao', 'descrição'],
         'quantidade' => ['quantidade', 'qtd', 'stock', 'quantity', 'existencias', 'existências', 'stock em armazem'],
-        'minimo' => ['minimo', 'mínimo', 'stock minimo', 'stock mínimo', 'minimum', 'min'],
         'localizacao' => ['localizacao', 'localização', 'location', 'local'],
     ];
 
@@ -31,7 +34,181 @@ class StockImportController extends Controller
     {
         $this->guard();
 
-        return view('backoffice.stock.import.index', ['previsao' => session('stock_import')]);
+        return view('backoffice.stock.import.index', [
+            'previsao' => session('stock_import'),
+            'lager' => $this->previsaoLager(),
+            'tecnicos' => session('stock_lager') ? Lagerbestand::tecnicos() : collect(),
+            // Os números de armazém que já se sabe de quem são
+            'conhecidos' => [config('stock.lagerort_armazem') => __('Armazém PT')]
+                + User::whereNotNull('lagerort')->orderBy('lagerort')->pluck('name', 'lagerort')->all(),
+        ]);
+    }
+
+    // ---- Ficheiros de stock da Alemanha (Lagerbestand): cada um deixa um armazém ou uma carrinha igual ao ficheiro
+
+    /** Lê os ficheiros e mostra o que muda em cada destino. Não grava nada. */
+    public function lagerPrever(Request $request)
+    {
+        $this->guard();
+
+        $request->validate([
+            'ficheiros' => ['required', 'array', 'max:20'],
+            'ficheiros.*' => ['file', 'mimes:csv,txt,xlsx,xls', 'max:10240'],
+        ], [
+            'ficheiros.required' => __('Escolha os ficheiros.'),
+            'ficheiros.*.mimes' => __('Os ficheiros têm de ser CSV ou Excel (xlsx, xls).'),
+            'ficheiros.*.max' => __('Cada ficheiro pode ter no máximo 10 MB.'),
+        ]);
+
+        $this->cancelarLager();
+        $ficheiros = [];
+        $ignorados = [];
+        foreach ($request->file('ficheiros') as $ficheiro) {
+            $nome = $ficheiro->getClientOriginalName();
+            $caminho = $ficheiro->store(self::PASTA, self::DISK);
+            $lido = Lagerbestand::ler(Storage::disk(self::DISK)->path($caminho), $nome);
+            if (!$lido || !$lido['lagerort']) {
+                Storage::disk(self::DISK)->delete($caminho);
+                $ignorados[] = $nome . ' — ' . (!$lido ? __('não é um ficheiro de stock da Alemanha') : __('não diz de que armazém é'));
+                continue;
+            }
+
+            $novo = [
+                'caminho' => $caminho,
+                'nome' => $nome,
+                'lagerort' => $lido['lagerort'],
+                'data' => $lido['data']?->toIso8601String(),
+                'destino' => Lagerbestand::destinoDe($lido['lagerort']),
+            ];
+            // Dois ficheiros do mesmo armazém: fica o mais recente
+            if ($outro = $ficheiros[$lido['lagerort']] ?? null) {
+                if (($outro['data'] ?? '') > ($novo['data'] ?? '')) {
+                    [$novo, $outro] = [$outro, $novo];
+                }
+                Storage::disk(self::DISK)->delete($outro['caminho']);
+                $ignorados[] = $outro['nome'] . ' — ' . __('há um ficheiro mais recente do mesmo armazém');
+            }
+            $ficheiros[$lido['lagerort']] = $novo;
+        }
+
+        if (!$ficheiros) {
+            return back()->withErrors(['ficheiros' => __('Nenhum destes ficheiros é um ficheiro de stock da Alemanha (Lagerbestand).')]);
+        }
+
+        ksort($ficheiros);
+        session(['stock_lager' => ['ficheiros' => array_values($ficheiros), 'ignorados' => $ignorados]]);
+        $this->limparAntigos('');
+
+        return redirect()->route('backoffice.stock.import.index');
+    }
+
+    /** Escolher (ou mudar) para onde vai cada ficheiro: o Armazém PT ou um técnico. */
+    public function lagerDestinos(Request $request)
+    {
+        $this->guard();
+
+        $lager = session('stock_lager');
+        if (!$lager) {
+            return redirect()->route('backoffice.stock.import.index');
+        }
+
+        $tecnicos = Lagerbestand::tecnicos()->pluck('id')->all();
+        foreach ((array) $request->input('destinos', []) as $i => $destino) {
+            if (isset($lager['ficheiros'][$i])) {
+                $lager['ficheiros'][$i]['destino'] = $destino === Lagerbestand::ARMAZEM
+                    ? Lagerbestand::ARMAZEM
+                    : (in_array((int) $destino, $tecnicos, true) ? (int) $destino : null);
+            }
+        }
+        session(['stock_lager' => $lager]);
+
+        return redirect()->route('backoffice.stock.import.index');
+    }
+
+    /** Grava tudo de uma vez: se algum ficheiro der erro, não fica nada a meio. */
+    public function lagerAplicar()
+    {
+        $this->guard();
+
+        $lager = session('stock_lager');
+        $ficheiros = collect($lager['ficheiros'] ?? [])->filter(fn ($f) => Storage::disk(self::DISK)->exists($f['caminho']));
+        if ($ficheiros->isEmpty() || $ficheiros->count() !== count($lager['ficheiros'] ?? [])) {
+            $this->cancelarLager();
+
+            return redirect()->route('backoffice.stock.import.index')
+                ->withErrors(['ficheiros' => __('A pré-visualização expirou. Volte a escolher os ficheiros.')]);
+        }
+        if ($ficheiros->contains(fn ($f) => $f['destino'] === null)) {
+            return redirect()->route('backoffice.stock.import.index')
+                ->withErrors(['ficheiros' => __('Falta escolher para onde vai cada ficheiro.')]);
+        }
+        if ($ficheiros->pluck('destino')->duplicates()->isNotEmpty()) {
+            return redirect()->route('backoffice.stock.import.index')
+                ->withErrors(['ficheiros' => __('Há dois ficheiros para o mesmo sítio. Cada ficheiro tem de ir para um sítio diferente.')]);
+        }
+
+        $feitos = DB::transaction(fn () => $ficheiros->map(function ($f) {
+            $lido = $this->lerLager($f);
+
+            return Lagerbestand::nomeDestino($f['destino']) . ' (' . Lagerbestand::aplicar($lido, $f['destino'], $f['nome']) . ')';
+        })->all());
+
+        $this->cancelarLager();
+        flash(__('Stock atualizado com os ficheiros da Alemanha: :lista. Entre parênteses, as peças que mudaram.', ['lista' => implode(', ', $feitos)]))->success();
+
+        return redirect()->route('backoffice.stock.technicians.index');
+    }
+
+    public function lagerCancelar()
+    {
+        $this->guard();
+        $this->cancelarLager();
+
+        return redirect()->route('backoffice.stock.import.index');
+    }
+
+    private function cancelarLager(): void
+    {
+        foreach (session('stock_lager.ficheiros', []) as $f) {
+            Storage::disk(self::DISK)->delete($f['caminho']);
+        }
+        session()->forget('stock_lager');
+    }
+
+    private function lerLager(array $f): array
+    {
+        $lido = Lagerbestand::ler(Storage::disk(self::DISK)->path($f['caminho']), $f['nome']);
+        $lido['data'] = $f['data'] ? Carbon::parse($f['data']) : null;
+
+        return $lido;
+    }
+
+    /** O que mostrar na pré-visualização: cada ficheiro com o destino e o que muda lá. */
+    private function previsaoLager(): ?array
+    {
+        $lager = session('stock_lager');
+        if (!$lager) {
+            return null;
+        }
+
+        foreach ($lager['ficheiros'] as $i => $f) {
+            if (!Storage::disk(self::DISK)->exists($f['caminho'])) {
+                $this->cancelarLager();
+
+                return null;
+            }
+            $lido = $this->lerLager($f);
+            $lager['ficheiros'][$i] += [
+                'nome_destino' => Lagerbestand::nomeDestino($f['destino']),
+                'problemas' => $lido['problemas'],
+                'previsao' => $f['destino'] !== null ? Lagerbestand::prever($lido, $f['destino']) : null,
+            ];
+        }
+        $destinos = collect($lager['ficheiros'])->pluck('destino')->filter(fn ($d) => $d !== null);
+        $lager['repetidos'] = $destinos->duplicates()->isNotEmpty();
+        $lager['pronto'] = $destinos->count() === count($lager['ficheiros']) && !$lager['repetidos'];
+
+        return $lager;
     }
 
     /** Lê o ficheiro, valida linha a linha e mostra o que vai acontecer. Não grava nada. */
@@ -93,9 +270,6 @@ class StockImportController extends Controller
             if ($linha['quantidade'] !== null) {
                 $campos['warehouse_stock'] = $linha['quantidade'];
             }
-            if ($linha['minimo'] !== null) {
-                $campos['minimum_stock'] = $linha['minimo'];
-            }
 
             if ($item) {
                 $item->update($campos);
@@ -131,9 +305,9 @@ class StockImportController extends Controller
     {
         $this->guard();
 
-        $csv = "codigo;nome;quantidade;minimo;localizacao\n"
-            . "699015800;Sensor;12;2;Estante A3\n"
-            . "FERR-001;Chave dinamométrica;1;0;Carrinha\n";
+        $csv = "codigo;nome;quantidade;localizacao\n"
+            . "699015800;Sensor;12;Estante A3\n"
+            . "FERR-001;Chave dinamométrica;1;Carrinha\n";
 
         return response($csv, 200, [
             'Content-Type' => 'text/csv; charset=UTF-8',
@@ -170,7 +344,6 @@ class StockImportController extends Controller
                 'codigo' => $valor($linha, 'codigo'),
                 'nome' => $valor($linha, 'nome'),
                 'quantidade' => $valor($linha, 'quantidade'),
-                'minimo' => $valor($linha, 'minimo'),
                 'localizacao' => $valor($linha, 'localizacao'),
             ])
             ->reject(fn ($l) => $l['codigo'] === '' && $l['nome'] === '')
@@ -245,7 +418,7 @@ class StockImportController extends Controller
                 $problemas[] = ['linha' => $l['linha'], 'erro' => __('artigo novo :codigo sem nome', ['codigo' => $codigo])];
                 continue;
             }
-            foreach (['quantidade', 'minimo'] as $campo) {
+            foreach (['quantidade'] as $campo) {
                 if ($l[$campo] !== '' && !preg_match('/^\d+$/', str_replace([' ', '.'], '', $l[$campo]))) {
                     $problemas[] = ['linha' => $l['linha'], 'erro' => __(':campo ":valor" não é um número', ['campo' => $campo, 'valor' => $l[$campo]])];
                     continue 2;
@@ -257,7 +430,6 @@ class StockImportController extends Controller
                 'codigo' => $codigo,
                 'nome' => $l['nome'] ?: null,
                 'quantidade' => $l['quantidade'] === '' ? null : (int) str_replace([' ', '.'], '', $l['quantidade']),
-                'minimo' => $l['minimo'] === '' ? null : (int) str_replace([' ', '.'], '', $l['minimo']),
                 'localizacao' => $l['localizacao'] ?: null,
             ];
 
