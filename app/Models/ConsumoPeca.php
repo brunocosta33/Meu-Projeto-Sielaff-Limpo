@@ -25,16 +25,11 @@ class ConsumoPeca extends Model
 
     /**
      * As peças registadas daqui para a frente saem do stock do técnico (ver StockConsumos);
-     * as que já estavam registadas antes não mexem no stock. Sem stock no site, não deixa gravar.
+     * as que já estavam registadas antes não mexem no stock. Sem stock no site, grava na mesma e avisa.
      */
     protected static function booted(): void
     {
-        static::saving(function (ConsumoPeca $consumo) {
-            if (!$consumo->exists) {
-                $consumo->conta_stock = true;
-            }
-            \App\Services\StockConsumos::verificar($consumo);
-        });
+        static::creating(fn (ConsumoPeca $consumo) => $consumo->conta_stock = true);
         static::saved(fn (ConsumoPeca $consumo) => \App\Services\StockConsumos::acertar($consumo));
         static::deleted(fn (ConsumoPeca $consumo) => \App\Services\StockConsumos::desfazer($consumo));
     }

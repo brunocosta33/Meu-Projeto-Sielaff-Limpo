@@ -112,15 +112,18 @@ class ConsumoPecaController extends Controller
     /** Na caixa do pedido responde com a lista atualizada; na página da guia, volta para trás. */
     private function resposta(Request $request, ?TechnicalRequest $pedido, string $mensagem)
     {
+        // Sem stock na carrinha: gravou na mesma, mas avisa (o coordenador recebeu um alerta)
+        $aviso = \App\Services\StockConsumos::$aviso;
+
         if ($request->expectsJson() && $pedido) {
             return response()->json(['html' => view('backoffice.technical_requests.partials.pecas_lista', [
                 'pedido' => $pedido->fresh(),
                 'consumos' => $pedido->consumos()->with('guia')->get(),
                 'podePecas' => $this->podeNoPedido($pedido),
-            ])->render()]);
+            ])->render(), 'aviso' => $aviso]);
         }
 
-        flash($mensagem)->success();
+        $aviso ? flash($aviso)->warning()->important() : flash($mensagem)->success();
 
         return back();
     }

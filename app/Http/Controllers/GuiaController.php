@@ -219,7 +219,8 @@ class GuiaController extends Controller
             'created_by' => auth()->id(),
             'updated_by' => auth()->id(),
         ]);
-        flash(__('Peça acrescentada à guia.'))->success();
+        $aviso = \App\Services\StockConsumos::$aviso;
+        $aviso ? flash($aviso)->warning()->important() : flash(__('Peça acrescentada à guia.'))->success();
 
         return back();
     }

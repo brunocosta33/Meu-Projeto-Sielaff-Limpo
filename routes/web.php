@@ -408,6 +408,10 @@ Route::group(['middleware' => ['auth', 'restrictTechnicianAccess']], function ()
         Route::post('/importar/prever', [StockImportController::class, 'preview'])->name('import.preview');
         Route::post('/importar/aplicar', [StockImportController::class, 'apply'])->name('import.apply');
         Route::post('/importar/cancelar', [StockImportController::class, 'cancel'])->name('import.cancel');
+        // Alertas de stock (peças gastas que o técnico não tinha na carrinha): só o coordenador
+        Route::get('/alertas', [\App\Http\Controllers\AlertaStockController::class, 'index'])->name('alertas.index');
+        Route::post('/alertas/vistos', [\App\Http\Controllers\AlertaStockController::class, 'vistos'])->name('alertas.vistos');
+        Route::post('/alertas/{alerta}/visto', [\App\Http\Controllers\AlertaStockController::class, 'visto'])->name('alertas.visto');
         // Ficheiros de stock da Alemanha (Lagerbestand): cada um deixa o armazém ou a carrinha de um técnico igual ao ficheiro
         Route::post('/importar/lagerbestand', [StockImportController::class, 'lagerPrever'])->name('import.lager.preview');
         Route::post('/importar/lagerbestand/destinos', [StockImportController::class, 'lagerDestinos'])->name('import.lager.destinos');

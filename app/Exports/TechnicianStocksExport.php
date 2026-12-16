@@ -22,7 +22,7 @@ class TechnicianStocksExport implements FromCollection, WithHeadings, WithStyles
 
         return TechnicianItemStock::query()
             ->with(['item', 'technician'])
-            ->where('quantity', '>', 0)
+            ->where('quantity', '!=', 0)
             ->whereIn('technician_id', $technicianIds)
             ->orderBy('technician_id')
             ->get()

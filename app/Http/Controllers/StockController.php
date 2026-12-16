@@ -159,9 +159,10 @@ class StockController extends Controller
             ->when(!$this->canManageWarehouse(), fn ($collection) => $collection->where('id', auth()->id()))
             ->values();
 
+        // Também as negativas: peças gastas que o técnico não tinha na carrinha (aparecem a vermelho)
         $stocks = TechnicianItemStock::query()
             ->with(['item', 'technician'])
-            ->where('quantity', '>', 0)
+            ->where('quantity', '!=', 0)
             ->whereIn('technician_id', $technicians->pluck('id'))
             ->get()
             ->groupBy('technician_id');

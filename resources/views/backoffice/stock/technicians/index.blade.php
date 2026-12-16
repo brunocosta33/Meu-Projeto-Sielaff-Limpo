@@ -78,7 +78,11 @@
                                                 <tr class="stock-row" data-item="{{ strtolower(($stock->item->reference ?? '') . ' ' . ($stock->item->name ?? '')) }}" data-qty="{{ (int) $stock->quantity }}">
                                                     <td><strong>{{ $stock->item->reference ?? '-' }}</strong></td>
                                                     <td>{{ $stock->item->name ?? '-' }}</td>
-                                                    <td class="text-right">{{ $stock->quantity }}</td>
+                                                    @if($stock->quantity < 0)
+                                                        <td class="text-right text-danger font-weight-bold" title="{{ __('Gastou mais do que tinha no stock da carrinha') }}">{{ $stock->quantity }}</td>
+                                                    @else
+                                                        <td class="text-right">{{ $stock->quantity }}</td>
+                                                    @endif
                                                 </tr>
                                             @endforeach
                                         </tbody>
@@ -90,6 +94,12 @@
                                         </tfoot>
                                     </table>
                                 </div>
+                                @if($technicianStocks->contains(fn ($s) => $s->quantity < 0))
+                                    <div class="small text-danger mt-2">
+                                        <i class="fas fa-exclamation-circle"></i>
+                                        {{ __('A vermelho: peças gastas que não estavam no stock da carrinha (ver Alertas de stock). Ficam certas com o próximo ficheiro da Alemanha.') }}
+                                    </div>
+                                @endif
                                 <div class="text-right mt-3">
                                     <a href="{{ route('backoffice.stock.export.technician', $technician) }}" class="btn btn-sm btn-outline-success">
                                         <i class="fas fa-file-excel mr-1"></i>{{ __('Exportar este técnico') }}

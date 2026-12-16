@@ -53,6 +53,9 @@ return [
     // Funções que podem aprovar/rejeitar férias
     'vacation_approver_functions' => ['coordenador', 'country_manager'],
 
+    // Quem recebe os alertas de stock (peças gastas que o técnico não tinha na carrinha)
+    'stock_alert_functions' => ['coordenador'],
+
     // Funções com acesso a Assistência > Fora da Garantia (cotações e ordens de compra)
     'warranty_functions' => ['coordenador', 'country_manager', 'administrativa'],
 

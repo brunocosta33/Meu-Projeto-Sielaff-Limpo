@@ -176,15 +176,21 @@ use App\Models\Base;
     @endif
 
     @if(!$isTechnician && Auth::user()->hasAnyPermissionsOrRole(['view_configurations','view_loginactivity','view_users','view_roles','view_permissions']))
+    {{-- O coordenador recebe os alertas de stock (peças gastas que o técnico não tinha na carrinha) --}}
+    @php($alertasStock = \App\Models\AlertaStock::podeVer(Auth::user()) ? \App\Models\AlertaStock::porVer() : null)
     <li>
         <a href="#pageSubmenuStock" data-toggle="collapse" aria-expanded="false" class="dropdown-toggle">
             <i class="fas fa-boxes"></i>
             <span class="hidden-sm-down"> {{__('Stock')}}</span>
+            @if($alertasStock)<span class="badge badge-pill badge-danger ml-1" title="{{ __('Alertas de stock por ver') }}">{{ $alertasStock }}</span>@endif
         </a>
         <ul class="collapse list-unstyled" id="pageSubmenuStock" data-parent="#menu-left">
             <li><a href="{{ route('backoffice.parts.index') }}"><i class="fas fa-search me-2"></i>{{ __('Catálogo de Peças') }}</a></li>
             <li><a href="{{ route('backoffice.guias.index') }}"><i class="fas fa-file-invoice me-2"></i>{{ __('Guias e Consumos') }}</a></li>
             <li><a href="{{ route('backoffice.stock.items.index') }}"><i class="fas fa-cubes me-2"></i>{{ __('Peças e Armazém') }}</a></li>
+            @if($alertasStock !== null)
+                <li><a href="{{ route('backoffice.stock.alertas.index') }}"><i class="fas fa-exclamation-triangle me-2"></i>{{ __('Alertas de stock') }}@if($alertasStock)<span class="badge badge-pill badge-danger ml-1">{{ $alertasStock }}</span>@endif</a></li>
+            @endif
             <li><a href="{{ route('backoffice.deliveries.index') }}"><i class="fas fa-dolly me-2"></i>{{ __('Entregas a Técnicos') }}</a></li>
             {{-- Stock por Técnico e Movimentos de Stock: escondidos do menu. O registo passou a ser
                  Entregas a Técnicos; as páginas continuam a existir no endereço, se fizerem falta. --}}

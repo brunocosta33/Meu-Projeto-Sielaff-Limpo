@@ -91,6 +91,7 @@
                     });
                 }).then(function (j) {
                     if (typeof j.html === 'string') { lista.innerHTML = j.html; }
+                    if (j.aviso) { alert(j.aviso); } // gravou, mas não havia a peça na carrinha
                     return true;
                 }).catch(function (e) { alert(e.message || textos.erro); return false; });
             };
