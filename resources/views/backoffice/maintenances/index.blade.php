@@ -209,7 +209,7 @@
             <span class="rotulo">{{ __('Cliente') }}</span>
             <a href="{{ route('backoffice.maintenances.index', ['ano' => $year] + \Illuminate\Support\Arr::except($filters, 'cliente')) }}"
                class="mt-cliente-btn {{ request('cliente') ? '' : 'on' }}">
-                <i class="fas fa-building"></i> {{ __('Todos os clientes') }} <span class="n">{{ $total }}</span>
+                <i class="fas fa-building"></i> {{ __('Todos os clientes') }} <span class="n">{{ $totalClientes }}</span>
             </a>
             @foreach($clientesConfig as $key => $cfg)
                 <a href="{{ route('backoffice.maintenances.index', ['ano' => $year, 'cliente' => $key] + $filters) }}"
@@ -298,7 +298,7 @@
         @if($rows->isEmpty())
             <div class="text-center text-muted py-5">
                 <i class="fas fa-clipboard-list fa-3x mb-3"></i>
-                <p class="mb-0">{{ $total ? __('Nenhuma loja corresponde aos filtros.') : __('Ainda não há lojas com manutenção anual registada para este ano.') }}</p>
+                <p class="mb-0">{{ $temLojas ? __('Nenhuma loja corresponde aos filtros.') : __('Ainda não há lojas com manutenção anual registada para este ano.') }}</p>
             </div>
         @else
             <div class="table-responsive">

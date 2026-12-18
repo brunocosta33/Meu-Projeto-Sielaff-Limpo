@@ -32,21 +32,24 @@ class StoreMaintenanceController extends Controller
 
         $rows = $this->linhasDoAno($year);
 
+        $temLojas = $rows->isNotEmpty();
+
+        // Cada barra de contagens (estados, clientes, zonas, meses) mostra o que dão os outros
+        // filtros escolhidos: ao escolher a Sonae, os estados, as zonas e os meses passam a ser só os da Sonae
+        $semEste = fn (string $filtro) => $this->filtrar($rows, new Request($request->except($filtro)));
+
         // Quantas em cada mês, para a barra dos meses (com as dos contratos que começam no ano a seguir, no mês delas)
-        $meses = $rows
+        $semMes = $semEste('mes');
+        $meses = $semMes
             ->filter(fn ($r) => $r->due && ($r->status !== 'contrato_futuro' || $r->proximoAno))
             ->countBy(fn ($r) => (int) $r->due->month);
-
-        // As contagens dos estados e dos clientes são as do mês que se está a ver
-        $doMes = $request->filled('mes')
-            ? $this->filtrar($rows, new Request(['mes' => $request->mes]))
-            : $rows;
-
-        $counts = $doMes->countBy('status');
         // "Sem data neste ano": por definir e os contratos que só começam mais tarde (os do ano a seguir estão nos meses)
-        $semData = $doMes->filter(fn ($r) => in_array($r->status, ['por_definir', 'contrato_futuro'], true) && !$r->proximoAno)->count();
-        $clientes = $doMes->countBy(fn ($r) => $r->store->clienteKey() ?? 'outros');
-        $zonas = $doMes->countBy(fn ($r) => $r->store->zona ?: 'sem');
+        $semData = $semMes->filter(fn ($r) => in_array($r->status, ['por_definir', 'contrato_futuro'], true) && !$r->proximoAno)->count();
+
+        $counts = $semEste('estado')->countBy('status');
+        $porCliente = $semEste('cliente');
+        $clientes = $porCliente->countBy(fn ($r) => $r->store->clienteKey() ?? 'outros');
+        $zonas = $semEste('zona')->countBy(fn ($r) => $r->store->zona ?: 'sem');
 
         $rows = $this->filtrar($rows, $request);
 
@@ -75,6 +78,8 @@ class StoreMaintenanceController extends Controller
             'grupos' => $grupos,
             'clientesConfig' => config('maintenance.clients'),
             'total' => $counts->sum(),
+            'totalClientes' => $porCliente->count(),
+            'temLojas' => $temLojas,
             'states' => $states,
             'users' => User::whereNull('deleted_at')->orderBy('name')->get(['id', 'name'])
                 ->sortByDesc(fn ($u) => $technicianUserIds->contains($u->id))->values(),
